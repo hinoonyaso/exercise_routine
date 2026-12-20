@@ -10,7 +10,7 @@ window.DATA = {
     iso:  { name:"등척성", en:"Isometric", color:"#2e86de", short:"버티기",
             desc:"근육 길이가 변하지 않은 채 힘을 주는 수축. 관절을 움직이지 않고 자세를 유지합니다.",
             use:"칼리스데닉스 스킬(L-싯·물구나무·플란체)의 핵심. 가장 힘든 지점에서 버티면 그 각도의 근력이 붙습니다.",
-            ids:["plank","side_plank","hollow_hold","dead_hang","tuck_l_sit","l_sit","frog_stand","wall_handstand","planche_lean"] },
+            ids:["plank","side_plank","hollow_hold","superman_hold","wall_sit","split_squat_hold","glute_bridge_hold","pushup_bottom_hold","chin_over_bar_hold","dead_hang","tuck_l_sit","l_sit","frog_stand","wall_handstand","planche_lean"] },
     ton:  { name:"등장성", en:"Isotonic", color:"#f3a712", short:"반복",
             desc:"근육 길이가 변하면서 관절이 움직이는 수축. 단축성(올리기)과 신장성(내리기)이 한 번의 반복에 모두 들어 있습니다.",
             use:"근비대·근지구력의 기본. 템포를 바꾸면 같은 동작도 자극이 달라집니다.",
@@ -210,11 +210,29 @@ window.DATA = {
     { id:"calf_raise", name:"카프 레이즈", en:"Calf Raise", cat:"legs", level:1, muscles:"종아리",
       steps:["계단 끝에 발 앞꿈치로 선다(벽 잡기).","뒤꿈치를 최대한 내린다.","발끝으로 최대한 높이 올라가 1초 정지."],
       cues:["쉬워지면 한발로"], mistakes:["반동으로 튕기기"] },
+    { id:"wall_sit", name:"월싯 (벽 앉기)", en:"Wall Sit", cat:"legs", level:1, muscles:"대퇴사두·둔근",
+      steps:["벽에 등을 기대고 발을 벽에서 한 걸음 앞에 둔다.","등을 벽에 붙인 채 미끄러져 내려가 허벅지가 바닥과 평행이 되게 한다.","무릎은 발목 바로 위, 90°.","그대로 버틴다. 손은 허벅지에 올리지 말고 가슴 앞에."],
+      cues:["쉬우면: 한발 월싯, 또는 더 깊게","무릎이 아프면 덜 내려가기(120°)"], mistakes:["손으로 허벅지를 눌러 버팀","무릎이 발끝보다 많이 앞으로"], dose:"3×30–90초" },
+    { id:"split_squat_hold", name:"스플릿 스쿼트 홀드", en:"Split Squat Isometric Hold", cat:"legs", level:2, muscles:"대퇴사두·둔근 (한쪽)",
+      steps:["스플릿 스쿼트 자세로 선다.","뒷무릎이 바닥에서 2–3cm 떠 있는 가장 낮은 지점까지 내려간다.","그 자세로 버틴 뒤 반대쪽."],
+      cues:["앞발 뒤꿈치로 바닥을 누르기","상체는 곧게"], mistakes:["뒷무릎을 바닥에 내려놓고 쉼"], dose:"한쪽 3×30–45초" },
+    { id:"glute_bridge_hold", name:"글루트 브릿지 홀드", en:"Glute Bridge Hold", cat:"legs", level:1, muscles:"둔근·햄스트링",
+      steps:["누워서 무릎을 굽히고 발을 엉덩이 가까이.","엉덩이를 들어 어깨~무릎 일직선.","엉덩이를 꽉 조인 채 버틴다."],
+      cues:["더 어렵게: 한발 브릿지 홀드"], mistakes:["허리를 꺾어 높이만 올림"], dose:"3×30–60초" },
     { id:"tibialis_raise", name:"정강이 들기", en:"Tibialis Raise", cat:"legs", level:1, muscles:"전경골근 (정강이)",
       steps:["벽에 등을 기대고 발을 벽에서 30–50cm 앞에 둔다.","뒤꿈치를 붙인 채 발끝을 최대한 들어 올린다.","천천히 내린다."],
       cues:["무릎·발목 건강, 점프 착지 대비"], mistakes:["속도가 너무 빠름"] },
 
     /* ===== CORE ===== */
+    { id:"superman_hold", name:"슈퍼맨 홀드", en:"Superman Hold", cat:"core", level:1, muscles:"척추기립근·둔근·후면 어깨",
+      steps:["엎드려 팔을 머리 위로 쭉 뻗는다.","팔·가슴·다리를 동시에 바닥에서 살짝 든다.","시선은 바닥, 목은 길게 유지하며 버틴다."],
+      cues:["할로우 홀드의 반대 자세 → 같이 하면 몸통 앞뒤 균형","높이보다 길게 뻗는 느낌"], mistakes:["고개를 들어 목을 꺾음"], dose:"3×20–40초" },
+    { id:"pushup_bottom_hold", name:"푸시업 하단 홀드", en:"Push-up Bottom Hold", cat:"push", level:2, muscles:"가슴·삼두·코어",
+      steps:["푸시업 자세에서 가슴이 바닥 위 2–3cm까지 내려간다.","몸을 일직선으로 유지한 채 그 높이에서 버틴다.","끝나면 밀어 올라오거나 무릎을 내려놓는다."],
+      cues:["푸시업이 아직 안 될 때 힘 기르기","팔꿈치는 몸통에서 45°"], mistakes:["엉덩이가 처짐"], dose:"3×10–30초" },
+    { id:"chin_over_bar_hold", name:"턱걸이 상단 홀드", en:"Top Pull-up Hold", cat:"pull", level:3, muscles:"광배·이두·악력",
+      steps:["의자를 밟고 턱이 철봉 위에 오게 올라간다.","의자에서 발을 떼고 그 높이에서 버틴다.","힘이 빠지면 천천히 내려온다(네거티브로 마무리)."],
+      cues:["철봉 필요","가슴을 철봉 쪽으로"], mistakes:["목만 빼서 턱을 걸침"], dose:"3×10–20초" },
     { id:"dead_bug", name:"데드버그", en:"Dead Bug", cat:"core", level:1, muscles:"복횡근·복직근",
       steps:["누워서 팔은 천장, 무릎·고관절 90°.","허리를 바닥에 눌러 붙인다.","반대쪽 팔·다리를 동시에 바닥 가까이 뻗었다가 돌아온다.","좌우 번갈아."],
       cues:["숨을 내쉬며 뻗기","허리가 뜨면 범위를 줄임"], mistakes:["빠르게 휘두르기"] },
@@ -397,7 +415,7 @@ window.DATA = {
         { dow:3, title:"근비대 B — 전신 볼륨", tag:"hypertrophy", min:55, blocks:[
           { name:"워밍업", type:"warmup" },
           { name:"메인 — 근비대 (3–4×8–15, 휴식 60–90초, 템포 3-1-1)", items:[{p:"push_h",goal:"hypertrophy"},{p:"pull_v",goal:"hypertrophy"},{p:"dip",goal:"hypertrophy"},{p:"pull_h",goal:"hypertrophy"},{p:"squat",goal:"hypertrophy"},{p:"hinge",goal:"hypertrophy"}] },
-          { name:"보조", items:[{id:"calf_raise",dose:"3×15–20"},{id:"side_plank",dose:"한쪽 3×30초"}] },
+          { name:"보조 · 등척성 마무리", items:[{id:"calf_raise",dose:"3×15–20"},{id:"wall_sit",dose:"2×최대 (60초 목표)"},{id:"superman_hold",dose:"3×30초"},{id:"side_plank",dose:"한쪽 3×30초"}] },
           { name:"쿨다운", type:"cooldown" } ] },
         { dow:4, title:"가동성 & 스킬 (액티브 회복)", tag:"mobility", min:40, blocks:[
           { name:"손목 · 어깨 준비", items:[{id:"wrist_prep",dose:"3분"},{id:"scap_pushup",dose:"2×10"}] },
@@ -410,7 +428,7 @@ window.DATA = {
           { name:"쿨다운", type:"cooldown" } ] },
         { dow:6, title:"근지구력 서킷 + HIIT", tag:"endurance", min:40, blocks:[
           { name:"워밍업", type:"warmup" },
-          { name:"서킷 4라운드 (각 40초 운동/20초 전환, 라운드 사이 90초)", items:[{p:"push_h",goal:"endurance",shift:-1},{p:"squat",goal:"endurance",shift:-1},{p:"pull_h",goal:"endurance",shift:-1},{id:"mountain_climber",dose:"40초"},{id:"glute_bridge",dose:"40초"},{id:"plank",dose:"40초"}] },
+          { name:"서킷 4라운드 (각 40초 운동/20초 전환, 라운드 사이 90초)", items:[{p:"push_h",goal:"endurance",shift:-1},{p:"squat",goal:"endurance",shift:-1},{p:"pull_h",goal:"endurance",shift:-1},{id:"mountain_climber",dose:"40초"},{id:"wall_sit",dose:"40초"},{id:"glute_bridge",dose:"40초"},{id:"plank",dose:"40초"}] },
           { name:"HIIT 피니셔 — 20초 운동 / 40초 휴식 × 8", items:[{id:"burpee",dose:"홀수 라운드"},{id:"squat_jump",dose:"짝수 라운드 (소음 시 스케이터 스텝)"}] },
           { name:"쿨다운", type:"cooldown" } ] },
         { dow:0, title:"휴식", tag:"rest", min:15, blocks:[
@@ -436,7 +454,7 @@ window.DATA = {
         { dow:5, title:"전신 C — 지구력 서킷 + HIIT", tag:"endurance", min:45, blocks:[
           { name:"워밍업", type:"warmup" },
           { name:"스킬", items:[{ladder:"handstand",dose:"5분"}] },
-          { name:"서킷 4라운드 (40초/20초)", items:[{p:"push_h",goal:"endurance",shift:-1},{p:"squat",goal:"endurance",shift:-1},{p:"pull_h",goal:"endurance",shift:-1},{id:"mountain_climber",dose:"40초"},{id:"hollow_hold",dose:"30초"}] },
+          { name:"서킷 4라운드 (40초/20초)", items:[{p:"push_h",goal:"endurance",shift:-1},{p:"squat",goal:"endurance",shift:-1},{p:"pull_h",goal:"endurance",shift:-1},{id:"mountain_climber",dose:"40초"},{id:"wall_sit",dose:"40초"},{id:"hollow_hold",dose:"30초"},{id:"superman_hold",dose:"30초"}] },
           { name:"HIIT 20초/40초 × 6", items:[{id:"burpee",dose:"6라운드"}] },
           { name:"쿨다운", type:"cooldown" } ] },
         { dow:6, title:"Zone2 + 가동성", tag:"cardio", min:40, blocks:[
