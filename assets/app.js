@@ -309,6 +309,12 @@
         <p class="small" style="margin:6px 0">${esc(c.desc)}</p><p class="small muted" style="margin:0"><b>언제:</b> ${esc(c.use)}</p></div>`).join("")}</div>
       <div class="note" style="margin-top:14px"><b>템포로 수축 방식 섞기</b> — 템포 3-1-1은 "내리기(신장성) 3초 · 바닥에서 멈춤(등척성) 1초 · 올리기(단축성) 1초"라는 뜻입니다. 근비대 날에 이 템포를 쓰면 한 번의 반복에 세 가지 방식이 모두 들어갑니다. 새 동작이 1회도 안 되면 <b>신장성(네거티브) → 등척성(가장 힘든 지점에서 버티기) → 완전한 반복</b> 순서로 익히세요.</div>
 
+      <h2>작지만 중요한 보조 운동</h2>
+      <p class="small muted" style="margin-top:-6px">큰 동작(푸시업·로우·스쿼트)만 하면 종아리, 엉덩이 옆, 어깨 뒤, 정강이 같은 작은 근육이 뒤처져 부상으로 이어지기 쉽습니다. 근력·근비대 날 끝의 '보조' 블록에서 2–3개씩 돌아가며 합니다.</p>
+      <div class="grid g3">${D.accessories.map(a => `<div class="card row" style="flex-wrap:nowrap;align-items:flex-start">
+        <button class="thumb" data-ex="${a.id}" aria-label="동작 보기">${fig(a.id, "sm")}</button>
+        <div>${exLink(a.id)}<div class="sub">${esc(a.why)}</div><div class="sub">${esc(EX[a.id].dose || "")}</div></div></div>`).join("")}</div>
+
       <h2>꼭 지킬 6가지</h2>
       <div class="grid g2">
         <div class="card"><h3>1. 자세가 반복수보다 먼저</h3><p class="small muted">가동범위 끝까지, 몸은 일직선. 자세가 무너진 반복은 세지 않습니다.</p></div>
@@ -340,6 +346,7 @@
       S.logs.push(row); S.logs.sort((a, b) => a.date < b.date ? 1 : -1); save("logs"); renderGuide();
     };
     app.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { S.logs.splice(+b.dataset.del, 1); save("logs"); renderGuide(); });
+    mountFigs();
   }
 
   /* ---------- 타이머 ---------- */

@@ -10,7 +10,7 @@ window.DATA = {
     iso:  { name:"등척성", en:"Isometric", color:"#2e86de", short:"버티기",
             desc:"근육 길이가 변하지 않은 채 힘을 주는 수축. 관절을 움직이지 않고 자세를 유지합니다.",
             use:"칼리스데닉스 스킬(L-싯·물구나무·플란체)의 핵심. 가장 힘든 지점에서 버티면 그 각도의 근력이 붙습니다.",
-            ids:["plank","side_plank","hollow_hold","superman_hold","wall_sit","split_squat_hold","glute_bridge_hold","pushup_bottom_hold","chin_over_bar_hold","dead_hang","tuck_l_sit","l_sit","frog_stand","wall_handstand","planche_lean"] },
+            ids:["plank","side_plank","copenhagen_plank","hollow_hold","superman_hold","wall_sit","split_squat_hold","glute_bridge_hold","pushup_bottom_hold","chin_over_bar_hold","dead_hang","tuck_l_sit","l_sit","frog_stand","wall_handstand","planche_lean"] },
     ton:  { name:"등장성", en:"Isotonic", color:"#f3a712", short:"반복",
             desc:"근육 길이가 변하면서 관절이 움직이는 수축. 단축성(올리기)과 신장성(내리기)이 한 번의 반복에 모두 들어 있습니다.",
             use:"근비대·근지구력의 기본. 템포를 바꾸면 같은 동작도 자극이 달라집니다.",
@@ -219,6 +219,18 @@ window.DATA = {
     { id:"glute_bridge_hold", name:"글루트 브릿지 홀드", en:"Glute Bridge Hold", cat:"legs", level:1, muscles:"둔근·햄스트링",
       steps:["누워서 무릎을 굽히고 발을 엉덩이 가까이.","엉덩이를 들어 어깨~무릎 일직선.","엉덩이를 꽉 조인 채 버틴다."],
       cues:["더 어렵게: 한발 브릿지 홀드"], mistakes:["허리를 꺾어 높이만 올림"], dose:"3×30–60초" },
+    { id:"single_leg_calf_raise", name:"한발 카프 레이즈", en:"Single-leg Calf Raise", cat:"legs", level:2, muscles:"종아리 (비복근·가자미근)",
+      steps:["계단 끝에 한 발 앞꿈치로 서고 벽을 가볍게 잡는다.","뒤꿈치를 계단 아래로 끝까지 내린다.","엄지발가락 쪽으로 밀어 최대한 높이 올라가 1초 정지.","2–3초에 걸쳐 내린다. 한쪽 끝내고 반대쪽."],
+      cues:["무릎을 살짝 굽혀 하면 가자미근(아킬레스건 보호)","벽은 균형용, 밀지 않기"], mistakes:["발목이 바깥으로 꺾임","반동으로 튕기기"], dose:"한쪽 3×12–20" },
+    { id:"hip_thrust", name:"힙 쓰러스트 (소파)", en:"Couch Hip Thrust", cat:"legs", level:2, muscles:"둔근·햄스트링",
+      steps:["소파·침대 모서리에 날개뼈 아래쪽을 기대고 앉는다.","발은 어깨너비, 무릎 아래에 발목이 오게.","턱을 당긴 채 엉덩이를 들어 어깨~무릎을 수평으로.","정점에서 엉덩이를 2초 조이고 내린다."],
+      cues:["브릿지보다 가동범위가 커서 엉덩이 자극↑","쉬우면 한발로"], mistakes:["허리를 꺾어 들기","정점에서 바로 내려옴"], dose:"3×12–20" },
+    { id:"side_lying_abduction", name:"옆으로 누워 다리 들기", en:"Side-lying Hip Abduction", cat:"legs", level:1, muscles:"중둔근 (엉덩이 옆)",
+      steps:["옆으로 누워 아래 다리는 살짝 굽힌다.","위 다리를 쭉 펴고 발끝은 정면(또는 살짝 아래).","발뒤꿈치가 먼저 올라가는 느낌으로 45°까지 들어 1초 정지.","천천히 내린다."],
+      cues:["골반이 뒤로 넘어가지 않게","무릎 안쪽 쏠림·고관절 통증 예방"], mistakes:["발끝이 천장을 향함(허벅지 앞 근육이 대신 씀)"], dose:"한쪽 2–3×15–20" },
+    { id:"reverse_nordic", name:"리버스 노르딕", en:"Reverse Nordic", cat:"legs", level:3, muscles:"대퇴사두 (특히 대퇴직근)·무릎 힘줄",
+      steps:["무릎을 꿇고(쿠션 위) 발등을 바닥에 둔다.","무릎~머리를 일직선으로 유지하며 상체를 뒤로 천천히 기울인다.","버틸 수 있는 만큼만 가서 허벅지 앞 힘으로 돌아온다."],
+      cues:["처음엔 작은 범위로","무릎 건강·고관절 굴곡근 유연성에 좋음"], mistakes:["엉덩이를 굽혀 뒤로 앉음","무릎 통증이 있는데 진행"], dose:"2–3×6–10" },
     { id:"tibialis_raise", name:"정강이 들기", en:"Tibialis Raise", cat:"legs", level:1, muscles:"전경골근 (정강이)",
       steps:["벽에 등을 기대고 발을 벽에서 30–50cm 앞에 둔다.","뒤꿈치를 붙인 채 발끝을 최대한 들어 올린다.","천천히 내린다."],
       cues:["무릎·발목 건강, 점프 착지 대비"], mistakes:["속도가 너무 빠름"] },
@@ -233,6 +245,15 @@ window.DATA = {
     { id:"chin_over_bar_hold", name:"턱걸이 상단 홀드", en:"Top Pull-up Hold", cat:"pull", level:3, muscles:"광배·이두·악력",
       steps:["의자를 밟고 턱이 철봉 위에 오게 올라간다.","의자에서 발을 떼고 그 높이에서 버틴다.","힘이 빠지면 천천히 내려온다(네거티브로 마무리)."],
       cues:["철봉 필요","가슴을 철봉 쪽으로"], mistakes:["목만 빼서 턱을 걸침"], dose:"3×10–20초" },
+    { id:"bird_dog", name:"버드독", en:"Bird Dog", cat:"core", level:1, muscles:"척추 안정근·둔근·코어",
+      steps:["네발 자세, 손은 어깨 아래·무릎은 엉덩이 아래.","반대쪽 팔과 다리를 동시에 바닥과 평행하게 뻗는다.","2초 정지 후 돌아오고 반대쪽."],
+      cues:["등 위에 물컵이 있다고 생각하고 흔들리지 않게","허리 통증 예방의 기본"], mistakes:["다리를 너무 높이 들어 허리가 꺾임"], dose:"한쪽 2×8 (2초 정지)" },
+    { id:"copenhagen_plank", name:"코펜하겐 플랭크", en:"Copenhagen Plank", cat:"core", level:3, muscles:"내전근 (허벅지 안쪽)·복사근",
+      steps:["사이드 플랭크 자세로 위쪽 다리의 무릎(쉬움) 또는 발(어려움)을 소파 위에 올린다.","아래 다리는 소파 아래로.","골반을 들어 몸을 일직선으로 버틴다."],
+      cues:["사타구니 부상 예방","무릎을 올리는 버전부터"], mistakes:["골반이 처짐"], dose:"한쪽 2–3×15–30초" },
+    { id:"prone_ytw", name:"엎드려 Y-T-W", en:"Prone Y-T-W Raise", cat:"pull", level:1, muscles:"하부 승모·능형근·후면 어깨·회전근개",
+      steps:["엎드려 이마를 수건 위에 둔다.","엄지를 위로 하고 팔을 Y자로 뻗어 바닥에서 든다(2초 정지).","팔을 T자로 옆으로 벌려 든다.","팔꿈치를 굽혀 W자로 날개뼈를 모은다."],
+      cues:["무게 없이도 충분히 힘듦","푸시업이 많은 칼리스데닉스에서 어깨 균형 필수"], mistakes:["허리를 꺾어 상체를 높이 듦","어깨를 귀 쪽으로 으쓱"], dose:"Y·T·W 각 8회 × 2세트" },
     { id:"dead_bug", name:"데드버그", en:"Dead Bug", cat:"core", level:1, muscles:"복횡근·복직근",
       steps:["누워서 팔은 천장, 무릎·고관절 90°.","허리를 바닥에 눌러 붙인다.","반대쪽 팔·다리를 동시에 바닥 가까이 뻗었다가 돌아온다.","좌우 번갈아."],
       cues:["숨을 내쉬며 뻗기","허리가 뜨면 범위를 줄임"], mistakes:["빠르게 휘두르기"] },
@@ -364,6 +385,22 @@ window.DATA = {
       cues:["저림이 심하면 범위 축소"], mistakes:["허리가 뜸"], dose:"한쪽 10회" }
   ],
 
+  /* ---------- 작지만 중요한 보조 운동 ---------- */
+  accessories: [
+    { id:"calf_raise", why:"발목·아킬레스건 보호, 점프·러닝 착지 충격 흡수" },
+    { id:"single_leg_calf_raise", why:"좌우 불균형 확인, 종아리는 회복이 빨라 자주 해도 됨" },
+    { id:"tibialis_raise", why:"정강이 통증(신스플린트) 예방, 무릎·발목 정렬" },
+    { id:"glute_bridge", why:"오래 앉아 꺼진 엉덩이 깨우기, 허리 대신 엉덩이 쓰는 법" },
+    { id:"hip_thrust", why:"엉덩이 근비대 · 스프린트·점프 파워" },
+    { id:"side_lying_abduction", why:"무릎이 안으로 모이는 것(스쿼트·착지) 방지" },
+    { id:"copenhagen_plank", why:"허벅지 안쪽 · 사타구니 부상 예방, 피스톨 안정" },
+    { id:"reverse_nordic", why:"무릎 힘줄 강화, 고관절 앞쪽 유연성" },
+    { id:"prone_ytw", why:"밀기 운동이 많은 칼리스데닉스의 어깨 앞·뒤 균형" },
+    { id:"superman_hold", why:"허리 근지구력, 할로우 홀드와 짝" },
+    { id:"bird_dog", why:"허리 통증 예방, 몸통 회전 저항" },
+    { id:"dead_bug", why:"갈비뼈·골반 정렬, 모든 동작의 코어 기초" }
+  ],
+
   /* ---------- 워밍업 & 쿨다운 ---------- */
   warmup: [
     { id:"joint_circles", dose:"2분" },
@@ -403,28 +440,30 @@ window.DATA = {
       name: "주 6일 (권장)",
       desc: "근력 2 · 근비대 1 · 지구력/HIIT 1 · Zone2 1 · 가동성/스킬 1 · 휴식 1",
       days: [
-        { dow:1, title:"근력 A — 전신", tag:"strength", min:55, blocks:[
+        { dow:1, title:"근력 A — 전신", tag:"strength", min:62, blocks:[
           { name:"워밍업", type:"warmup" },
           { name:"스킬 (신선할 때)", items:[{ladder:"handstand", dose:"5–8분 연습"}] },
           { name:"메인 — 근력 (4×3–6, 휴식 2–3분)", items:[{p:"push_h",goal:"strength"},{p:"pull_h",goal:"strength"},{p:"squat",goal:"strength"},{p:"hinge",goal:"strength"}] },
           { name:"코어", items:[{p:"core",goal:"strength"}] },
+          { name:"보조 — 어깨 균형 · 종아리 · 허리", items:[{id:"prone_ytw",dose:"Y·T·W 각 8회 × 2"},{id:"single_leg_calf_raise",dose:"한쪽 3×12–15"},{id:"bird_dog",dose:"한쪽 2×8"}] },
           { name:"쿨다운", type:"cooldown" } ] },
         { dow:2, title:"심폐 Zone2 + 하체 가동성", tag:"cardio", min:50, blocks:[
           { name:"Zone2 유산소 30분 (대화 가능한 강도)", items:[{text:"아래 중 1–2개를 섞어 30분 연속", dose:"심박 최대의 60–70%"},{id:"shadow_boxing",dose:"10분"},{id:"step_up",dose:"10분"},{id:"high_knees",dose:"저충격 버전 10분"}] },
           { name:"가동성", type:"flow", flow:1 } ] },
-        { dow:3, title:"근비대 B — 전신 볼륨", tag:"hypertrophy", min:55, blocks:[
+        { dow:3, title:"근비대 B — 전신 볼륨", tag:"hypertrophy", min:65, blocks:[
           { name:"워밍업", type:"warmup" },
           { name:"메인 — 근비대 (3–4×8–15, 휴식 60–90초, 템포 3-1-1)", items:[{p:"push_h",goal:"hypertrophy"},{p:"pull_v",goal:"hypertrophy"},{p:"dip",goal:"hypertrophy"},{p:"pull_h",goal:"hypertrophy"},{p:"squat",goal:"hypertrophy"},{p:"hinge",goal:"hypertrophy"}] },
-          { name:"보조 · 등척성 마무리", items:[{id:"calf_raise",dose:"3×15–20"},{id:"wall_sit",dose:"2×최대 (60초 목표)"},{id:"superman_hold",dose:"3×30초"},{id:"side_plank",dose:"한쪽 3×30초"}] },
+          { name:"보조 — 엉덩이 · 종아리 · 등척성 마무리", items:[{id:"hip_thrust",dose:"3×12–20"},{id:"side_lying_abduction",dose:"한쪽 2×15–20"},{id:"calf_raise",dose:"3×15–20"},{id:"wall_sit",dose:"2×최대 (60초 목표)"},{id:"superman_hold",dose:"3×30초"}] },
           { name:"쿨다운", type:"cooldown" } ] },
         { dow:4, title:"가동성 & 스킬 (액티브 회복)", tag:"mobility", min:40, blocks:[
-          { name:"손목 · 어깨 준비", items:[{id:"wrist_prep",dose:"3분"},{id:"scap_pushup",dose:"2×10"}] },
+          { name:"손목 · 어깨 준비", items:[{id:"wrist_prep",dose:"3분"},{id:"scap_pushup",dose:"2×10"},{id:"prone_ytw",dose:"Y·T·W 각 8회"}] },
           { name:"스킬 연습 (가볍게, 실패 X)", items:[{ladder:"handstand",dose:"10분 누적"},{id:"planche_lean",dose:"4×15초"},{p:"core",goal:"strength"}] },
           { name:"가동성", type:"flow", flow:2 } ] },
-        { dow:5, title:"근력 C — 수직 밀기·당기기", tag:"strength", min:55, blocks:[
+        { dow:5, title:"근력 C — 수직 밀기·당기기", tag:"strength", min:65, blocks:[
           { name:"워밍업", type:"warmup" },
           { name:"메인 — 근력 (4×3–6, 휴식 2–3분)", items:[{p:"push_v",goal:"strength"},{p:"pull_v",goal:"strength"},{p:"dip",goal:"strength"},{p:"squat",goal:"strength"}] },
           { name:"코어", items:[{id:"hollow_hold",dose:"4×20–30초"}] },
+          { name:"보조 — 무릎 · 사타구니 · 정강이", items:[{id:"reverse_nordic",dose:"3×6–10"},{id:"copenhagen_plank",dose:"한쪽 2×15–30초"},{id:"tibialis_raise",dose:"2×15–20"},{id:"side_plank",dose:"한쪽 2×30초"}] },
           { name:"쿨다운", type:"cooldown" } ] },
         { dow:6, title:"근지구력 서킷 + HIIT", tag:"endurance", min:40, blocks:[
           { name:"워밍업", type:"warmup" },
@@ -440,15 +479,17 @@ window.DATA = {
       name: "주 3일 (바쁠 때)",
       desc: "월·수·금 전신 + 매일 10분 가동성. 각 날 끝에 짧은 심폐.",
       days: [
-        { dow:1, title:"전신 A — 근력 + Zone2", tag:"strength", min:60, blocks:[
+        { dow:1, title:"전신 A — 근력 + Zone2", tag:"strength", min:66, blocks:[
           { name:"워밍업", type:"warmup" },
           { name:"메인 — 근력 (4×3–6)", items:[{p:"push_h",goal:"strength"},{p:"pull_h",goal:"strength"},{p:"squat",goal:"strength"},{p:"core",goal:"strength"}] },
+          { name:"보조", items:[{id:"prone_ytw",dose:"Y·T·W 각 8회 × 2"},{id:"single_leg_calf_raise",dose:"한쪽 3×12–15"}] },
           { name:"Zone2 15분", items:[{id:"shadow_boxing",dose:"15분"}] },
           { name:"쿨다운", type:"cooldown" } ] },
         { dow:2, title:"가동성 10분", tag:"mobility", min:10, blocks:[{ name:"가동성", type:"flow", flow:0 }] },
-        { dow:3, title:"전신 B — 근비대", tag:"hypertrophy", min:55, blocks:[
+        { dow:3, title:"전신 B — 근비대", tag:"hypertrophy", min:65, blocks:[
           { name:"워밍업", type:"warmup" },
           { name:"메인 — 근비대 (3×8–15)", items:[{p:"push_v",goal:"hypertrophy"},{p:"pull_v",goal:"hypertrophy"},{p:"dip",goal:"hypertrophy"},{p:"hinge",goal:"hypertrophy"},{p:"squat",goal:"hypertrophy"}] },
+          { name:"보조", items:[{id:"hip_thrust",dose:"3×12–20"},{id:"side_lying_abduction",dose:"한쪽 2×15"},{id:"reverse_nordic",dose:"2×8"},{id:"tibialis_raise",dose:"2×15"}] },
           { name:"쿨다운", type:"cooldown" } ] },
         { dow:4, title:"가동성 10분", tag:"mobility", min:10, blocks:[{ name:"가동성", type:"flow", flow:0 }] },
         { dow:5, title:"전신 C — 지구력 서킷 + HIIT", tag:"endurance", min:45, blocks:[
