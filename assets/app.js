@@ -14,6 +14,10 @@
   const TAG = { strength: "근력", hypertrophy: "근비대", endurance: "근지구력", cardio: "심폐", mobility: "가동성", rest: "휴식" };
   const HOLDS = new Set(["plank", "side_plank", "hollow_hold", "dead_hang", "tuck_l_sit", "l_sit", "frog_stand", "wall_handstand", "planche_lean", "wall_walk"]);
   const UNI = new Set(["split_squat", "bulgarian_split_squat", "shrimp_squat", "pistol_squat", "single_leg_bridge", "sl_rdl", "archer_pushup", "archer_table_row", "archer_pullup"]);
+  const CT = D.contractions, CTOF = {};
+  Object.entries(CT).forEach(([k, c]) => c.ids.forEach(id => { CTOF[id] = k; }));
+  const ctOf = id => CTOF[id] || "ton";
+  const ctChip = (id, long) => { const c = CT[ctOf(id)]; return `<span class="chip" title="${c.en}"><span class="dot" style="--c:${c.color}"></span>${c.name}${long ? " · " + c.short : ""}</span>`; };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   /* ---------- storage (안전하게) ---------- */
@@ -106,6 +110,8 @@
         const r = resolve(it), key = bi + "." + ii;
         total++; if (done[key]) n++;
         const name = r.id ? exLink(r.id) : `<span class="nm">${esc(r.text)}</span>`;
+        const ck = r.id ? ctOf(r.id) : null;
+        if (ck && ck !== "ton" && ck !== "dyn" && ck !== "stat") r.note = (r.note ? r.note + " · " : "") + CT[ck].name;
         return `<div class="item ${done[key] ? "done" : ""}" data-key="${key}">
           <button class="check" aria-label="완료 체크">✓</button>
           ${r.id ? `<button class="thumb" data-ex="${r.id}" aria-label="동작 보기">${fig(r.id, "sm")}</button>` : ""}
@@ -181,7 +187,7 @@
   }
 
   /* ---------- 운동 사전 ---------- */
-  let libCat = "all", libQ = "", libLv = 0;
+  let libCat = "all", libQ = "", libLv = 0, libCt = "all";
   function renderLibrary() {
     app.innerHTML = `
       <h1>운동 사전</h1>
@@ -190,6 +196,10 @@
         <input type="search" id="q" placeholder="동작 이름 검색 (예: 푸시업, hollow)" value="${esc(libQ)}" style="flex:1;min-width:200px">
         <select id="lvSel"><option value="0">모든 난이도</option>${[1, 2, 3, 4, 5].map(i => `<option value="${i}" ${libLv === i ? "selected" : ""}>난이도 ${i}</option>`).join("")}</select>
       </div>
+      <div class="seg" id="ctSeg" style="margin-bottom:8px">
+        <button data-t="all" class="${libCt === "all" ? "on" : ""}">모든 수축 방식</button>
+        ${Object.entries(CT).map(([k, c]) => `<button data-t="${k}" class="${libCt === k ? "on" : ""}">${c.name}</button>`).join("")}
+      </div>
       <div class="seg" id="catSeg" style="margin-bottom:16px">
         <button data-c="all" class="${libCat === "all" ? "on" : ""}">전체</button>
         ${Object.entries(CAT).map(([k, v]) => `<button data-c="${k}" class="${libCat === k ? "on" : ""}">${v.n}</button>`).join("")}
@@ -197,12 +207,12 @@
       <div class="grid g3" id="exGrid"></div>`;
     const draw = () => {
       const q = libQ.trim().toLowerCase();
-      const list = D.exercises.filter(e => (libCat === "all" || e.cat === libCat) && (!libLv || e.level === libLv) &&
+      const list = D.exercises.filter(e => (libCat === "all" || e.cat === libCat) && (!libLv || e.level === libLv) && (libCt === "all" || ctOf(e.id) === libCt) &&
         (!q || (e.name + e.en + e.muscles).toLowerCase().includes(q)));
       $("#exGrid").innerHTML = list.length ? list.map(e => `
         <div class="card ex" data-ex="${e.id}" tabindex="0" role="button">
           ${fig(e.id)}
-          <div class="row">${catChip(e.cat)}${PH[e.id] ? `<span class="chip" title="실제 사진 있음">📷</span>` : ""}<span class="sp"></span>${lvBar(e.level)}</div>
+          <div class="row">${catChip(e.cat)}${ctChip(e.id)}${PH[e.id] ? `<span class="chip" title="실제 사진 있음">📷</span>` : ""}<span class="sp"></span>${lvBar(e.level)}</div>
           <h3 style="margin:4px 0 0">${esc(e.name)}</h3>
           <div class="sub">${esc(e.en)} · ${esc(e.muscles)}</div>
         </div>`).join("") : `<p class="muted">찾는 동작이 없어요.</p>`;
@@ -212,6 +222,7 @@
     $("#q").oninput = e => { libQ = e.target.value; draw(); };
     $("#lvSel").onchange = e => { libLv = +e.target.value; draw(); };
     app.querySelectorAll("#catSeg button").forEach(b => b.onclick = () => { libCat = b.dataset.c; renderLibrary(); });
+    app.querySelectorAll("#ctSeg button").forEach(b => b.onclick = () => { libCt = b.dataset.t; renderLibrary(); });
   }
 
   /* ---------- 진행 단계 ---------- */
@@ -280,6 +291,23 @@
         <div class="card goal" style="--c:${g.color}"><h3>${esc(g.name)}</h3>
         <dl><dt>세트</dt><dd>${esc(g.sets)}</dd><dt>반복</dt><dd>${esc(g.reps)}</dd><dt>휴식</dt><dd>${esc(g.rest)}</dd><dt>강도</dt><dd>${esc(g.effort)}</dd></dl>
         <p class="small muted" style="margin:10px 0 0">${esc(g.note)}</p></div>`).join("")}</div>
+
+      <h2>수축 방식 — 등척성 · 등장성 · 신장성</h2>
+      <p class="small muted" style="margin-top:-6px">근육이 힘을 내는 방식. 같은 동작도 방식을 바꾸면 키워지는 능력이 달라집니다. 운동 사전에서 방식별로 걸러볼 수 있어요.</p>
+      <div class="card" style="overflow-x:auto"><table>
+        <thead><tr><th>방식</th><th>근육 길이</th><th>예시 (푸시업 기준)</th><th>이 사이트의 동작</th></tr></thead>
+        <tbody>
+          <tr><td><b>등척성</b> <span class="muted">Isometric</span></td><td>변하지 않음</td><td>가슴을 바닥 가까이 둔 채 멈춰 버티기</td><td>플랭크, 할로우, L-싯, 물구나무, 매달리기</td></tr>
+          <tr><td><b>등장성</b> <span class="muted">Isotonic</span></td><td>변함</td><td>일반적인 푸시업 반복</td><td>대부분의 반복 동작</td></tr>
+          <tr><td>└ 단축성 <span class="muted">Concentric</span></td><td>짧아짐</td><td>밀어 올리는 구간</td><td>모든 반복의 '올리기'</td></tr>
+          <tr><td>└ 신장성 <span class="muted">Eccentric</span></td><td>늘어남</td><td>천천히 내려가는 구간</td><td>네거티브 풀업, 노르딕 컬, 물구나무 푸시업 네거티브</td></tr>
+          <tr><td><b>등속성</b> <span class="muted">Isokinetic</span></td><td>변함 (속도 일정)</td><td>—</td><td>전용 기계가 필요해 맨몸운동에는 없음</td></tr>
+          <tr><td><b>플라이오메트릭</b> <span class="muted">Plyometric</span></td><td>늘었다가 즉시 짧아짐</td><td>박수 푸시업</td><td>점프 스쿼트, 버피, 스케이터 홉</td></tr>
+        </tbody></table></div>
+      <div class="grid g3" style="margin-top:14px">${Object.values(CT).map(c => `
+        <div class="card goal" style="--c:${c.color}"><h3>${esc(c.name)} <span class="muted small">${esc(c.en)}</span></h3>
+        <p class="small" style="margin:6px 0">${esc(c.desc)}</p><p class="small muted" style="margin:0"><b>언제:</b> ${esc(c.use)}</p></div>`).join("")}</div>
+      <div class="note" style="margin-top:14px"><b>템포로 수축 방식 섞기</b> — 템포 3-1-1은 "내리기(신장성) 3초 · 바닥에서 멈춤(등척성) 1초 · 올리기(단축성) 1초"라는 뜻입니다. 근비대 날에 이 템포를 쓰면 한 번의 반복에 세 가지 방식이 모두 들어갑니다. 새 동작이 1회도 안 되면 <b>신장성(네거티브) → 등척성(가장 힘든 지점에서 버티기) → 완전한 반복</b> 순서로 익히세요.</div>
 
       <h2>꼭 지킬 6가지</h2>
       <div class="grid g2">
@@ -411,13 +439,14 @@
     }
     $("#exBody").innerHTML = `
       <button class="btn sm close" id="xClose" aria-label="닫기">닫기 ✕</button>
-      <div class="row">${catChip(e.cat)}${lvBar(e.level)}</div>
+      <div class="row">${catChip(e.cat)}${ctChip(id, true)}${lvBar(e.level)}</div>
       <h2 style="margin:8px 0 0">${esc(e.name)}</h2>
       <div class="muted small">${esc(e.en)} · ${esc(e.muscles)}${e.dose ? " · 권장 " + esc(e.dose) : ""}</div>
       ${fig(id, "lg")}
       ${PH[id] ? `<div class="sec-t">실제 사진 · 시작 → 끝</div>
         <div class="photos"><img loading="lazy" src="assets/img/${PH[id]}-0.jpg" alt="${esc(e.name)} 시작 자세"><img loading="lazy" src="assets/img/${PH[id]}-1.jpg" alt="${esc(e.name)} 끝 자세"></div>
         <div class="sub">사진은 비슷한 동작의 참고용이에요 (헬스장 기구가 보일 수 있음).</div>` : ""}
+      <div class="note small" style="margin-top:10px"><b>${CT[ctOf(id)].name} (${CT[ctOf(id)].en})</b> — ${esc(CT[ctOf(id)].desc)} <a href="#guide" onclick="document.getElementById('exDialog').close()">수축 방식 설명 →</a></div>
       <div class="sec-t">방법</div><ol>${e.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
       ${e.cues && e.cues.length ? `<div class="sec-t">포인트</div><ul>${e.cues.map(s => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}
       ${e.mistakes && e.mistakes.length ? `<div class="sec-t">흔한 실수 · 주의</div><ul>${e.mistakes.map(s => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}

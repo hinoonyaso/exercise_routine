@@ -5,6 +5,34 @@
    ========================================================= */
 window.DATA = {
 
+  /* ---------- 수축 방식 ---------- */
+  contractions: {
+    iso:  { name:"등척성", en:"Isometric", color:"#2e86de", short:"버티기",
+            desc:"근육 길이가 변하지 않은 채 힘을 주는 수축. 관절을 움직이지 않고 자세를 유지합니다.",
+            use:"칼리스데닉스 스킬(L-싯·물구나무·플란체)의 핵심. 가장 힘든 지점에서 버티면 그 각도의 근력이 붙습니다.",
+            ids:["plank","side_plank","hollow_hold","dead_hang","tuck_l_sit","l_sit","frog_stand","wall_handstand","planche_lean"] },
+    ton:  { name:"등장성", en:"Isotonic", color:"#f3a712", short:"반복",
+            desc:"근육 길이가 변하면서 관절이 움직이는 수축. 단축성(올리기)과 신장성(내리기)이 한 번의 반복에 모두 들어 있습니다.",
+            use:"근비대·근지구력의 기본. 템포를 바꾸면 같은 동작도 자극이 달라집니다.",
+            ids:[] },
+    ecc:  { name:"신장성 강조", en:"Eccentric", color:"#e4572e", short:"천천히 내리기",
+            desc:"근육이 늘어나면서 버티는 구간만 집중하는 방식. 올리는 힘(단축성)보다 내리는 힘이 약 20–40% 강해서, 아직 못 하는 동작도 내리는 건 가능합니다.",
+            use:"풀업·물구나무 푸시업처럼 아직 1회가 안 되는 동작을 배울 때. 근육통이 심하니 주 2회 이하로.",
+            ids:["negative_pullup","nordic_negative","wall_hspu_negative"] },
+    plyo: { name:"플라이오메트릭", en:"Plyometric", color:"#29bf12", short:"폭발적 점프",
+            desc:"근육이 늘어났다가 곧바로 빠르게 수축하는 반동(신장-단축 주기)을 이용하는 방식.",
+            use:"파워·순발력과 심폐 강도를 올림. 착지는 무릎을 굽혀 조용히, 피곤하면 중단.",
+            ids:["squat_jump","burpee","skater_hop"] },
+    dyn:  { name:"동적 스트레칭", en:"Dynamic Stretch", color:"#9b5de5", short:"움직이며 풀기",
+            desc:"관절을 가동범위 끝까지 리듬 있게 반복해서 움직이는 스트레칭.",
+            use:"운동 전 워밍업. 체온을 올리고 관절을 준비시킵니다.",
+            ids:["joint_circles","wrist_prep","cat_cow","worlds_greatest","hip_9090","open_book","towel_dislocate","wall_slide","knee_to_wall","hamstring_floss"] },
+    stat: { name:"정적 스트레칭", en:"Static Stretch", color:"#c2549d", short:"늘린 채 유지",
+            desc:"근육을 늘린 자세에서 30–60초 유지하는 스트레칭.",
+            use:"운동 후 쿨다운이나 따로 하는 가동성 시간. 운동 직전에 길게 하면 순간 근력이 떨어질 수 있습니다.",
+            ids:["deep_squat_hold","couch_stretch","pigeon","pike_fold","pancake","doorway_chest","lat_stretch","sphinx","calf_stretch","childs_pose","neck_stretch"] }
+  },
+
   /* ---------- 목표별 처방 ---------- */
   goals: {
     strength:   { name: "근력",     color: "#e4572e", sets: "4–5세트", reps: "3–6회 (홀드 10–20초)", rest: "2–3분", effort: "2회 남기고 멈춤 (RIR 2)", note: "반복수를 6회 넘게 할 수 있으면 다음 단계 동작으로 올립니다." },
