@@ -34,6 +34,12 @@
   /* ---------- helpers ---------- */
   const lvBar = n => `<span class="lvl" title="난이도 ${n}/5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? "f" : ""}"></i>`).join("")}</span>`;
   const catChip = c => `<span class="chip"><span class="dot" style="--c:${CAT[c].c}"></span>${CAT[c].n}</span>`;
+  const PH = window.PHOTOS || {};
+  const fig = (id, cls = "") => window.Anim && Anim.has(id) ? `<div class="figbox ${cls}" data-fig="${id}"></div>` : "";
+  function mountFigs(root = app) {
+    if (!window.Anim) return;
+    root.querySelectorAll("[data-fig]").forEach((el, i) => { if (!el.__anim) Anim.mount(el, el.dataset.fig, { offset: i * 137 }); });
+  }
   const exLink = id => `<button class="linkish nm" data-ex="${id}">${esc(EX[id] ? EX[id].name : id)}</button>`;
   const todayKey = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 
@@ -102,6 +108,7 @@
         const name = r.id ? exLink(r.id) : `<span class="nm">${esc(r.text)}</span>`;
         return `<div class="item ${done[key] ? "done" : ""}" data-key="${key}">
           <button class="check" aria-label="완료 체크">✓</button>
+          ${r.id ? `<button class="thumb" data-ex="${r.id}" aria-label="동작 보기">${fig(r.id, "sm")}</button>` : ""}
           <div>${name}${r.note ? `<div class="sub">${esc(r.note)}</div>` : ""}</div>
           <div class="dose">${esc(r.dose || "")}</div></div>`;
       }).join("");
@@ -133,6 +140,7 @@
       pruneDone(); save("done"); renderToday();
     });
     $("#resetDay").onclick = () => { delete S.done[dk]; save("done"); renderToday(); };
+    mountFigs();
   }
   function pruneDone() {
     const keys = Object.keys(S.done).sort();
@@ -193,10 +201,12 @@
         (!q || (e.name + e.en + e.muscles).toLowerCase().includes(q)));
       $("#exGrid").innerHTML = list.length ? list.map(e => `
         <div class="card ex" data-ex="${e.id}" tabindex="0" role="button">
-          <div class="row">${catChip(e.cat)}<span class="sp"></span>${lvBar(e.level)}</div>
+          ${fig(e.id)}
+          <div class="row">${catChip(e.cat)}${PH[e.id] ? `<span class="chip" title="실제 사진 있음">📷</span>` : ""}<span class="sp"></span>${lvBar(e.level)}</div>
           <h3 style="margin:4px 0 0">${esc(e.name)}</h3>
           <div class="sub">${esc(e.en)} · ${esc(e.muscles)}</div>
         </div>`).join("") : `<p class="muted">찾는 동작이 없어요.</p>`;
+      mountFigs();
     };
     draw();
     $("#q").oninput = e => { libQ = e.target.value; draw(); };
@@ -217,6 +227,7 @@
         <div class="ladder">${L.ids.map((id, i) => `
           <div class="step ${i === cur ? "cur" : i < cur ? "past" : ""}">
             <span class="n">${i + 1}단계${i === cur ? " · 현재" : ""}</span>
+            <button class="thumb wide" data-ex="${id}" aria-label="동작 보기">${fig(id)}</button>
             ${exLink(id)}
             <span class="sub">${esc(EX[id].muscles)}</span>
             <span class="sp"></span>
@@ -229,13 +240,14 @@
       const y = window.scrollY; renderLadders(); window.scrollTo(0, y);
     });
     $("#lvReset").onclick = () => { S.lv = Object.assign({}, DEFAULT_LV); save("lv"); renderLadders(); };
+    mountFigs();
     app.querySelectorAll(".ladder").forEach(l => { const c = l.querySelector(".cur"); if (c) l.scrollLeft = Math.max(0, c.offsetLeft - 24); });
   }
 
   /* ---------- 가동성 ---------- */
   function flowCard(title, desc, items) {
     return `<div class="card"><h3>${esc(title)}</h3>${desc ? `<p class="small muted" style="margin:0 0 8px">${esc(desc)}</p>` : ""}
-      ${items.map(it => `<div class="item" style="padding:9px 12px">${exLink(it.id)}<span class="dose">${esc(it.dose)}</span></div>`).join("")}</div>`;
+      ${items.map(it => `<div class="item" style="padding:7px 12px"><button class="thumb" data-ex="${it.id}" aria-label="동작 보기">${fig(it.id, "sm")}</button>${exLink(it.id)}<span class="dose">${esc(it.dose)}</span></div>`).join("")}</div>`;
   }
   function renderMobility() {
     const g = D.goals.mobility;
@@ -252,6 +264,7 @@
         <div class="card"><h3>피스톨 · 깊은 스쿼트</h3><p class="small muted">발목 배측굴곡 · 고관절</p>${["knee_to_wall", "deep_squat_hold", "hip_9090", "couch_stretch"].map(exLink).join("<br>")}</div>
         <div class="card"><h3>딥스 · 플란체</h3><p class="small muted">어깨 신전 · 가슴 · 손목</p>${["doorway_chest", "sphinx", "wrist_prep"].map(exLink).join("<br>")}</div>
       </div>`;
+    mountFigs();
   }
 
   /* ---------- 원칙 · 기록 ---------- */
@@ -401,13 +414,18 @@
       <div class="row">${catChip(e.cat)}${lvBar(e.level)}</div>
       <h2 style="margin:8px 0 0">${esc(e.name)}</h2>
       <div class="muted small">${esc(e.en)} · ${esc(e.muscles)}${e.dose ? " · 권장 " + esc(e.dose) : ""}</div>
+      ${fig(id, "lg")}
+      ${PH[id] ? `<div class="sec-t">실제 사진 · 시작 → 끝</div>
+        <div class="photos"><img loading="lazy" src="assets/img/${PH[id]}-0.jpg" alt="${esc(e.name)} 시작 자세"><img loading="lazy" src="assets/img/${PH[id]}-1.jpg" alt="${esc(e.name)} 끝 자세"></div>
+        <div class="sub">사진은 비슷한 동작의 참고용이에요 (헬스장 기구가 보일 수 있음).</div>` : ""}
       <div class="sec-t">방법</div><ol>${e.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
       ${e.cues && e.cues.length ? `<div class="sec-t">포인트</div><ul>${e.cues.map(s => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}
       ${e.mistakes && e.mistakes.length ? `<div class="sec-t">흔한 실수 · 주의</div><ul>${e.mistakes.map(s => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}
       ${ladHtml}
       <div class="sec-t">영상으로 보기</div>
-      <a class="btn sm" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.en + " form tutorial")}">YouTube에서 “${esc(e.en)}” 검색 ↗</a>`;
+      <a class="btn sm" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.en + " form tutorial")}">YouTube에서 “${esc(e.en)}” 영상 찾기 ↗</a>`;
     $("#xClose").onclick = () => dlg.close();
+    mountFigs($("#exBody"));
     const sb = $("[data-setlv]", dlg);
     if (sb) sb.onclick = () => { const [k, i] = sb.dataset.setlv.split(":"); S.lv[k] = +i; save("lv"); openEx(id); route(); };
     if (!dlg.open) dlg.showModal();

@@ -134,3 +134,25 @@ th{color:var(--muted);font-size:13px}
 .foot{color:var(--muted);font-size:13px;padding-top:30px;padding-bottom:40px;border-top:1px solid var(--line);margin-top:50px}
 .foot p{margin:4px 0}
 .note{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:14px}
+
+/* 동작 그림 */
+.figbox{width:100%;aspect-ratio:260/230;background:var(--soft);border-radius:10px;overflow:hidden}
+.figbox .fig{width:100%;height:100%;display:block}
+.figbox.sm{width:52px;height:46px;aspect-ratio:auto;border-radius:8px}
+.figbox.lg{margin:14px 0 4px;max-height:320px}
+.figbox.lg .fig{max-height:320px}
+.fig .gr{stroke:var(--line);stroke-width:2}
+.fig .pr{fill:color-mix(in srgb,var(--muted) 18%,transparent);stroke:color-mix(in srgb,var(--muted) 45%,transparent);stroke-width:1}
+.fig .prl{stroke:var(--muted);stroke-width:4;stroke-linecap:round}
+.fig .prd{fill:var(--muted)}
+.fig .rope{stroke:#c9a227;stroke-width:2;stroke-dasharray:3 2}
+.fig path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fig .near path{stroke:var(--ink);stroke-width:7}
+.fig .near .tor{stroke-width:9}
+.fig .near .hd{fill:var(--accent)}
+.fig .far path{stroke:var(--ink);opacity:.3;stroke-width:6}
+.thumb{border:0;padding:0;background:none;cursor:pointer;flex:none;display:block}
+.thumb.wide{width:100%}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.photos img{width:100%;border-radius:10px;display:block;aspect-ratio:3/2;object-fit:cover;background:var(--soft)}
+.step{min-width:170px}
