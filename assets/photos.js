@@ -24,12 +24,10 @@ window.PHOTOS = {
  "step_up": "step-up_with_knee_raise",
  "squat_jump": "freehand_jump_squat",
  "worlds_greatest": "worlds_greatest_stretch",
- "superman_hold": "superman",
  "glute_bridge_hold": "butt_lift_bridge",
  "pushup_bottom_hold": "pushups",
  "cat_cow": "cat_stretch",
  "childs_pose": "childs_pose",
- "neck_stretch": "side_neck_stretch",
  "calf_stretch": "calf_stretch_hands_against_wall",
  "joint_circles": "arm_circles",
  "hamstring_floss": "leg-up_hamstring_stretch"

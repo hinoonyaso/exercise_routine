@@ -5,12 +5,97 @@
    ========================================================= */
 window.DATA = {
 
+  /* ---------- 근거 등급 ----------
+     S: 무작위 대조시험·메타분석에서 결과(부상률·근비대·혈압·최대산소섭취량)를 직접 확인
+     A: 근전도·기전 연구 또는 S급 원리(점진적 과부하)로 강하게 뒷받침
+     B: 근거는 제한적이지만 안전하고 보조적으로 유용                       */
+  tiers: {
+    S: { name:"S", color:"#d4a017", desc:"무작위 대조시험·메타분석에서 효과를 직접 확인" },
+    A: { name:"A", color:"#2e86de", desc:"근전도·기전 연구나 검증된 원리로 강하게 뒷받침" },
+    B: { name:"B", color:"#9aa0a6", desc:"근거는 제한적이지만 안전하고 보조적으로 유용" }
+  },
+  refs: {
+    vandyk2019:   { t:"노르딕 햄스트링을 포함한 예방 프로그램 → 햄스트링 부상률 약 절반", c:"van Dyk et al., 2019, Br J Sports Med (메타분석, 8,459명)", url:"https://bjsm.bmj.com/content/53/21/1362" },
+    haroy2019:    { t:"코펜하겐 내전근 운동 하나만으로 사타구니 문제 위험 41% 감소", c:"Harøy et al., 2019, Br J Sports Med (군집 무작위 대조시험)", url:"https://bjsm.bmj.com/content/53/3/150" },
+    edwards2023:  { t:"운동 종류별 혈압 효과: 등척성 운동이 1위, 그중 월싯이 수축기 혈압 감소 최상위", c:"Edwards et al., 2023, Br J Sports Med (270개 RCT 네트워크 메타분석)", url:"https://bjsm.bmj.com/content/57/20/1317" },
+    calatayud2015:{ t:"근활성도를 맞춘 푸시업과 벤치프레스는 근력 증가가 비슷", c:"Calatayud et al., 2015, J Strength Cond Res (RCT)", url:"https://pubmed.ncbi.nlm.nih.gov/24983847/" },
+    kikuchi2017:  { t:"푸시업과 저중량 벤치프레스는 근비대·근력 증가가 비슷", c:"Kikuchi & Nakazato, 2017, J Exerc Sci Fit (RCT)", url:"https://pubmed.ncbi.nlm.nih.gov/29541130/" },
+    schoenfeld2017:{ t:"실패 근처까지 하면 가벼운 부하도 무거운 부하와 근비대가 비슷 (최대 근력은 무거운 쪽이 유리)", c:"Schoenfeld et al., 2017, J Strength Cond Res (메타분석)", url:"https://pubmed.ncbi.nlm.nih.gov/28834797/" },
+    helgerud2007: { t:"같은 운동량에서 4×4 인터벌이 저강도 장시간·젖산역치 훈련보다 최대산소섭취량을 더 올림", c:"Helgerud et al., 2007, Med Sci Sports Exerc (RCT)", url:"https://pubmed.ncbi.nlm.nih.gov/17414804/" },
+    wolf2023:     { t:"전체 가동범위가 기본, 근육이 늘어난 구간의 부분 반복은 근비대에 유리할 수 있음", c:"Wolf et al., 2023, Int J Strength Cond (메타분석)", url:"https://doaj.org/article/99e86b317bec40f5abc2f0008358737e" },
+    maeo2023:     { t:"팔을 머리 위로 든 삼두 운동이 팔을 내린 자세보다 삼두 근비대 약 1.4배", c:"Maeo et al., 2023, Eur J Sport Sci (RCT)", url:"https://pubmed.ncbi.nlm.nih.gov/35819335/" },
+    kinoshita2023:{ t:"서서 하는 카프 레이즈가 앉아서 하는 것보다 종아리 근비대가 훨씬 큼", c:"Kinoshita et al., 2023, Front Physiol (RCT)", url:"https://www.frontiersin.org/articles/10.3389/fphys.2023.1272106/full" },
+    boren2011:    { t:"엉덩이 근육 근전도 순위: 사이드 플랭크 다리 들기·한발 스쿼트가 중둔근 최상위", c:"Boren et al., 2011, Int J Sports Phys Ther (근전도)", url:"https://pmc.ncbi.nlm.nih.gov/articles/PMC3201064/" },
+    selkowitz2012:{ t:"옆으로 누워 다리 들기가 중둔근을 가장 선택적으로 활성화, 클램쉘은 엉덩이보다 다른 근육이 더 씀", c:"Selkowitz et al., 2012, J Athl Train (근전도)", url:"https://pubmed.ncbi.nlm.nih.gov/22488226/" },
+    macadam2015:  { t:"대둔근 활성도 최상위: 래터럴 스텝업·크로스오버 스텝업·회전 한발 스쿼트", c:"Macadam, Cronin & Contreras, 2015, Int J Sports Phys Ther (체계적 고찰)", url:"https://pmc.ncbi.nlm.nih.gov/articles/PMC4595911/" },
+    ekstrom2003:  { t:"엎드려 팔을 머리 위로 드는 동작(Y)이 하부 승모근 활성도 최대", c:"Ekstrom et al., 2003, J Orthop Sports Phys Ther (근전도)", url:"https://pubmed.ncbi.nlm.nih.gov/12774999/" },
+    schoenfeld2014:{ t:"롱레버·골반 말기 플랭크(RKC)가 일반 플랭크보다 복근 활성도가 유의하게 높음", c:"Schoenfeld et al., 2014, Sports Biomech (근전도)", url:"https://scholarworks.uni.edu/facpub/1370" },
+    mcgill2009:   { t:"컬업·사이드 브릿지·버드독(맥길 Big 3): 허리 부담은 적고 몸통 안정성은 높이는 운동", c:"McGill & Karpowicz, 2009, Arch Phys Med Rehabil", url:"https://pubmed.ncbi.nlm.nih.gov/19154838/" },
+    alizadeh2023: { t:"근력운동은 스트레칭만큼 가동범위를 늘리지만, 맨몸 근력운동만으로는 유의한 증가가 없었음", c:"Alizadeh et al., 2023, Sports Med (메타분석)", url:"https://pubmed.ncbi.nlm.nih.gov/36622555/" },
+    behm2016:     { t:"근육당 60초 미만 정적 스트레칭은 운동 수행에 거의 영향 없음, 60초 이상이면 감소", c:"Behm et al., 2016, Appl Physiol Nutr Metab (체계적 고찰)", url:"https://pubmed.ncbi.nlm.nih.gov/26642915/" },
+    fifa11:       { t:"근력·균형·점프가 포함된 구조화된 워밍업(FIFA 11+)이 부상 위험을 약 25–30% 낮춤", c:"Thorborg et al., 2017, Br J Sports Med (메타분석)", url:"https://pubmed.ncbi.nlm.nih.gov/28087568/" }
+  },
+  /* 동작별 근거: [등급, 한 줄 근거, 참고문헌 키] — 없는 동작은 분류별 기본값 */
+  evidence: {
+    nordic_negative:      ["S","햄스트링 부상 예방 근거가 가장 강한 동작","vandyk2019"],
+    copenhagen_plank:     ["S","내전근 하나만 훈련해도 사타구니 문제 41% 감소","haroy2019"],
+    wall_sit:             ["S","혈압을 가장 많이 낮춘 운동 유형(등척성) 중 최상위","edwards2023"],
+    norwegian_4x4:        ["S","최대산소섭취량(심폐 체력 핵심 지표) 향상이 가장 큰 프로토콜 중 하나","helgerud2007"],
+    pushup:               ["S","벤치프레스와 근력·근비대 효과가 비슷","calatayud2015"],
+    incline_pushup:       ["A","푸시업과 같은 원리, 부하만 낮춘 단계","kikuchi2017"],
+    decline_pushup:       ["A","푸시업과 같은 원리, 부하를 높인 단계","calatayud2015"],
+    diamond_pushup:       ["A","푸시업과 같은 원리, 삼두 비중↑","calatayud2015"],
+    archer_pushup:        ["A","한쪽 부하를 높인 푸시업 → 최대 근력용","schoenfeld2017"],
+    pseudo_planche_pushup:["A","어깨 앞 부하를 크게 높인 푸시업","schoenfeld2017"],
+    deficit_pushup:       ["A","가슴이 늘어난 구간을 더 쓰는 버전","wolf2023"],
+    bodyweight_triceps_ext:["A","팔을 머리 위로 든 삼두 운동이 근비대에 유리","maeo2023"],
+    calf_raise:           ["A","서서 깊게 하는 카프 레이즈가 종아리 근비대에 유리","kinoshita2023"],
+    single_leg_calf_raise:["A","서서 하는 카프 레이즈 + 한쪽 부하 증가","kinoshita2023"],
+    side_plank_abduction: ["A","중둔근 근전도 최상위 동작","boren2011"],
+    side_lying_abduction: ["A","중둔근을 가장 선택적으로 쓰는 동작","selkowitz2012"],
+    lateral_step_up:      ["A","대둔근 근전도 최상위 동작 중 하나","macadam2015"],
+    pistol_squat:         ["A","한발 스쿼트: 둔근 활성도 상위 + 최고 난도 하체","boren2011"],
+    shrimp_squat:         ["A","한발 스쿼트 계열 → 높은 하체 부하","boren2011"],
+    bulgarian_split_squat:["A","한쪽 다리에 큰 부하, 둔근·대퇴사두 모두","macadam2015"],
+    prone_ytw:            ["A","하부 승모근 활성도가 가장 높은 맨몸 동작","ekstrom2003"],
+    rkc_plank:            ["A","일반 플랭크보다 복근 활성도 유의하게 높음","schoenfeld2014"],
+    plank:                ["B","입문용. 쉬워지면 RKC 플랭크로 바꾸는 게 효율적","schoenfeld2014"],
+    mcgill_curl_up:       ["A","맥길 Big 3 — 허리 부담 최소 복근 운동","mcgill2009"],
+    side_plank:           ["A","맥길 Big 3 — 몸통 옆 안정성","mcgill2009"],
+    bird_dog:             ["A","맥길 Big 3 — 허리 부담 적은 등 근육 운동","mcgill2009"],
+    hollow_hold:          ["A","칼리스데닉스 기본 자세 + 복근 등척성","schoenfeld2014"],
+    glute_bridge_hold:    ["B","입문용 엉덩이 활성화","boren2011"],
+    split_squat_hold:     ["B","등척성 하체 운동(혈압 효과 근거는 월싯이 가장 강함)","edwards2023"],
+    pushup_bottom_hold:   ["B","푸시업 전 단계 등척성 연습","schoenfeld2017"],
+    worlds_greatest:      ["A","구조화된 동적 워밍업의 핵심 동작","fifa11"],
+    wrist_prep:           ["B","손목 부하가 큰 칼리스데닉스에서 실무적으로 중요(직접 연구는 적음)","fifa11"],
+    tibialis_raise:       ["B","정강이 근력용. 부상 예방 직접 근거는 아직 제한적","fifa11"],
+    burpee:               ["A","고강도 인터벌 동작으로 심폐 자극 큼","helgerud2007"],
+    squat_jump:           ["A","플라이오메트릭 → 파워·착지 능력 (부상 예방 워밍업 구성요소)","fifa11"],
+    skater_hop:           ["A","한발 착지·균형 훈련 (부상 예방 워밍업 구성요소)","fifa11"],
+    shadow_boxing:        ["B","Zone2 유산소용 (지루함↓, 소음↓)","helgerud2007"],
+    step_up:              ["A","Zone2·인터벌 모두에 쓰기 좋은 저충격 유산소","helgerud2007"],
+    jumping_jack:         ["B","워밍업 체온 올리기용","fifa11"],
+    high_knees:           ["B","워밍업·인터벌 보조 동작","helgerud2007"],
+    mountain_climber:     ["B","서킷용 심폐·코어 보조","helgerud2007"],
+    joint_circles:        ["B","워밍업 도입부","fifa11"]
+  },
+  evidenceDefault: {
+    push:  ["A","점진적 과부하가 가능한 복합 동작 — 실패 근처까지 하면 저중량도 근비대 효과 비슷","schoenfeld2017"],
+    pull:  ["A","점진적 과부하가 가능한 복합 동작 — 실패 근처까지 하면 저중량도 근비대 효과 비슷","schoenfeld2017"],
+    legs:  ["A","점진적 과부하가 가능한 하체 동작","schoenfeld2017"],
+    core:  ["B","보조 코어 운동","mcgill2009"],
+    skill: ["A","칼리스데닉스 스킬 — 같은 각도에서 버티는 등척성 훈련","schoenfeld2017"],
+    cardio:["B","심폐 보조 동작","helgerud2007"],
+    mobility:["A","정적·동적 스트레칭은 가동범위를 늘림. 맨몸 근력운동만으로는 가동범위가 늘지 않아 따로 필요","alizadeh2023"]
+  },
+
   /* ---------- 수축 방식 ---------- */
   contractions: {
     iso:  { name:"등척성", en:"Isometric", color:"#2e86de", short:"버티기",
             desc:"근육 길이가 변하지 않은 채 힘을 주는 수축. 관절을 움직이지 않고 자세를 유지합니다.",
             use:"칼리스데닉스 스킬(L-싯·물구나무·플란체)의 핵심. 가장 힘든 지점에서 버티면 그 각도의 근력이 붙습니다.",
-            ids:["plank","side_plank","copenhagen_plank","hollow_hold","superman_hold","wall_sit","split_squat_hold","glute_bridge_hold","pushup_bottom_hold","chin_over_bar_hold","dead_hang","tuck_l_sit","l_sit","frog_stand","wall_handstand","planche_lean"] },
+            ids:["plank","side_plank","copenhagen_plank","hollow_hold","rkc_plank","mcgill_curl_up","wall_sit","split_squat_hold","glute_bridge_hold","pushup_bottom_hold","chin_over_bar_hold","dead_hang","tuck_l_sit","l_sit","frog_stand","wall_handstand","planche_lean"] },
     ton:  { name:"등장성", en:"Isotonic", color:"#f3a712", short:"반복",
             desc:"근육 길이가 변하면서 관절이 움직이는 수축. 단축성(올리기)과 신장성(내리기)이 한 번의 반복에 모두 들어 있습니다.",
             use:"근비대·근지구력의 기본. 템포를 바꾸면 같은 동작도 자극이 달라집니다.",
@@ -30,21 +115,21 @@ window.DATA = {
     stat: { name:"정적 스트레칭", en:"Static Stretch", color:"#c2549d", short:"늘린 채 유지",
             desc:"근육을 늘린 자세에서 30–60초 유지하는 스트레칭.",
             use:"운동 후 쿨다운이나 따로 하는 가동성 시간. 운동 직전에 길게 하면 순간 근력이 떨어질 수 있습니다.",
-            ids:["deep_squat_hold","couch_stretch","pigeon","pike_fold","pancake","doorway_chest","lat_stretch","sphinx","calf_stretch","childs_pose","neck_stretch"] }
+            ids:["deep_squat_hold","couch_stretch","pigeon","pike_fold","pancake","doorway_chest","lat_stretch","sphinx","calf_stretch","childs_pose"] }
   },
 
   /* ---------- 목표별 처방 ---------- */
   goals: {
     strength:   { name: "근력",     color: "#e4572e", sets: "4–5세트", reps: "3–6회 (홀드 10–20초)", rest: "2–3분", effort: "2회 남기고 멈춤 (RIR 2)", note: "반복수를 6회 넘게 할 수 있으면 다음 단계 동작으로 올립니다." },
-    hypertrophy:{ name: "근비대",   color: "#f3a712", sets: "3–4세트", reps: "8–15회", rest: "60–90초", effort: "0–2회 남기고 멈춤", note: "템포 3-1-1(내릴 때 3초, 멈춤 1초, 올릴 때 1초)로 긴장 시간을 늘립니다." },
+    hypertrophy:{ name: "근비대",   color: "#f3a712", sets: "3–4세트", reps: "8–30회 (실패 근처까지)", rest: "60–90초", effort: "0–2회 남기고 멈춤", note: "가벼운 부하라도 실패 0–2회 전까지 하면 무거운 부하와 근비대 효과가 비슷합니다(메타분석). 30회 넘으면 단계를 올리세요." },
     endurance:  { name: "근지구력", color: "#29bf12", sets: "3–5라운드", reps: "15회+ 또는 40초", rest: "15–30초", effort: "자세가 무너지기 직전까지", note: "서킷·EMOM·AMRAP 형식. 자세가 깨지면 그 세트는 끝입니다." },
-    cardio:     { name: "심폐지구력", color: "#2e86de", sets: "Zone2 20–40분 / HIIT 6–10라운드", reps: "—", rest: "HIIT: 운동 20–30초 : 휴식 30–60초", effort: "Zone2 = 대화 가능한 숨참", note: "주 2회 이상. Zone2(낮은 강도 오래)와 HIIT(짧고 강하게)를 섞습니다." },
+    cardio:     { name: "심폐지구력", color: "#2e86de", sets: "Zone2 20–40분 + 4×4 인터벌 주 1회", reps: "—", rest: "4×4: 4분 강하게 : 3분 회복", effort: "Zone2 = 대화 가능 / 4×4 = 최대 심박 90–95%", note: "주 2회 이상. 낮은 강도로 오래(Zone2)를 기본으로, 주 1회 노르웨이 4×4로 최대산소섭취량을 끌어올립니다." },
     mobility:   { name: "가동성",   color: "#9b5de5", sets: "1–2세트", reps: "동적 8–10회 / 정적 30–60초", rest: "—", effort: "당기는 느낌 5~6/10, 통증 X", note: "매일 10분이 주 1회 1시간보다 낫습니다. 운동 전엔 동적, 운동 후엔 정적." }
   },
 
   /* ---------- 진행 단계(패턴별 사다리) ---------- */
   ladders: {
-    push_h: { name: "수평 밀기 (푸시업)", ids: ["wall_pushup","incline_pushup","pushup","diamond_pushup","decline_pushup","archer_pushup","pseudo_planche_pushup"],
+    push_h: { name: "수평 밀기 (푸시업)", ids: ["wall_pushup","incline_pushup","pushup","deficit_pushup","diamond_pushup","decline_pushup","archer_pushup","pseudo_planche_pushup"],
       test: "일반 푸시업 최대 반복: 0회→1단계, 1–5회→2단계, 6–15회→3단계, 16–25회→4단계, 25회+→5단계 이상" },
     push_v: { name: "수직 밀기 (어깨)", ids: ["pike_pushup","elevated_pike_pushup","wall_walk","wall_hspu_negative","wall_hspu"],
       test: "파이크 푸시업 10회 가능 → 2단계, 발 올린 파이크 10회 → 3단계, 벽 물구나무 30초 → 4단계" },
@@ -58,8 +143,8 @@ window.DATA = {
       test: "에어 스쿼트 30회 쉬움 → 3단계, 스플릿 스쿼트 한쪽 15회 → 4단계" },
     hinge:  { name: "힙 힌지 (엉덩이·햄스트링)", ids: ["glute_bridge","single_leg_bridge","sl_rdl","slider_leg_curl","nordic_negative"],
       test: "한발 브릿지 한쪽 15회 → 3단계 이상" },
-    core:   { name: "코어", ids: ["dead_bug","plank","hollow_hold","lying_leg_raise","tuck_l_sit","l_sit"],
-      test: "플랭크 60초 → 3단계, 할로우 홀드 30초 → 4단계, 다리 들어올리기 12회 → 5단계" },
+    core:   { name: "코어", ids: ["dead_bug","plank","rkc_plank","hollow_hold","lying_leg_raise","tuck_l_sit","l_sit"],
+      test: "플랭크 60초 → 3단계(RKC 플랭크), RKC 20초 → 4단계, 할로우 홀드 30초 → 5단계" },
     handstand: { name: "스킬: 물구나무", ids: ["frog_stand","wall_handstand","handstand_kickup"],
       test: "개구리 서기 20초 → 2단계, 벽 물구나무(배가 벽 쪽) 45초 → 3단계" }
   },
@@ -100,6 +185,12 @@ window.DATA = {
       cues:["견갑은 벌리고 등 살짝 둥글게","손목 준비운동 필수"],
       mistakes:["올라오면서 기울기를 잃음","손목 준비 없이 시작"] },
 
+    { id:"deficit_pushup", name:"디피싯 푸시업", en:"Deficit Push-up", cat:"push", level:3, muscles:"가슴 (늘어난 구간 강조)·삼두·어깨 앞",
+      steps:["두꺼운 책 두 권(또는 의자 두 개 사이)에 손을 올린다.","몸을 일직선으로 유지하며 가슴이 손 높이보다 아래로 내려가게 깊이 내려간다.","가장 깊은 지점에서 1초 정지 후 밀어 올린다."],
+      cues:["가슴이 늘어나는 구간을 더 쓰는 버전 → 근비대에 유리","책은 미끄러지지 않게"], mistakes:["어깨 앞이 찌릿하면 깊이를 줄임"], dose:"3×8–15" },
+    { id:"bodyweight_triceps_ext", name:"맨몸 삼두 익스텐션", en:"Bodyweight Triceps Extension", cat:"push", level:3, muscles:"삼두 (특히 장두)",
+      steps:["튼튼한 식탁·조리대 모서리를 어깨너비로 잡고 발을 뒤로 뺀다.","몸을 일직선으로 유지한 채 팔꿈치만 굽혀 이마가 손 아래로 내려가게 한다.","팔꿈치를 펴서 돌아온다."],
+      cues:["팔이 머리 위로 올라간 자세라 삼두 장두가 늘어남 → 근비대 효과↑","발이 멀수록 어려움"], mistakes:["팔꿈치가 옆으로 벌어짐","엉덩이가 처짐"], dose:"3×8–15" },
     { id:"pike_pushup", name:"파이크 푸시업", en:"Pike Push-up", cat:"push", level:2, muscles:"어깨·삼두",
       steps:["엉덩이를 높이 들어 몸을 ∧ 모양으로 만든다.","손은 어깨너비, 발은 손 쪽으로 걸어온다.","정수리가 손 앞쪽 바닥을 향하도록 팔을 굽힌다(머리·손이 삼각형).","밀어 올린다."],
       cues:["머리는 손보다 앞으로","팔꿈치는 뒤쪽 45°"],
@@ -231,14 +322,14 @@ window.DATA = {
     { id:"reverse_nordic", name:"리버스 노르딕", en:"Reverse Nordic", cat:"legs", level:3, muscles:"대퇴사두 (특히 대퇴직근)·무릎 힘줄",
       steps:["무릎을 꿇고(쿠션 위) 발등을 바닥에 둔다.","무릎~머리를 일직선으로 유지하며 상체를 뒤로 천천히 기울인다.","버틸 수 있는 만큼만 가서 허벅지 앞 힘으로 돌아온다."],
       cues:["처음엔 작은 범위로","무릎 건강·고관절 굴곡근 유연성에 좋음"], mistakes:["엉덩이를 굽혀 뒤로 앉음","무릎 통증이 있는데 진행"], dose:"2–3×6–10" },
+    { id:"lateral_step_up", name:"래터럴 스텝업", en:"Lateral Step-up", cat:"legs", level:2, muscles:"둔근 (대·중)·대퇴사두",
+      steps:["계단·튼튼한 박스 옆에 서서 가까운 발을 위에 올린다.","위 발로만 밀어 올라가 무릎을 끝까지 편다(아래 발은 띄움).","3초에 걸쳐 천천히 내려와 아래 발뒤꿈치만 살짝 닿는다."],
+      cues:["엉덩이 근육 활성도가 가장 높은 맨몸 동작 중 하나","무릎이 안으로 모이지 않게"], mistakes:["아래 발로 튕겨서 올라감"], dose:"한쪽 3×8–15" },
     { id:"tibialis_raise", name:"정강이 들기", en:"Tibialis Raise", cat:"legs", level:1, muscles:"전경골근 (정강이)",
       steps:["벽에 등을 기대고 발을 벽에서 30–50cm 앞에 둔다.","뒤꿈치를 붙인 채 발끝을 최대한 들어 올린다.","천천히 내린다."],
       cues:["무릎·발목 건강, 점프 착지 대비"], mistakes:["속도가 너무 빠름"] },
 
     /* ===== CORE ===== */
-    { id:"superman_hold", name:"슈퍼맨 홀드", en:"Superman Hold", cat:"core", level:1, muscles:"척추기립근·둔근·후면 어깨",
-      steps:["엎드려 팔을 머리 위로 쭉 뻗는다.","팔·가슴·다리를 동시에 바닥에서 살짝 든다.","시선은 바닥, 목은 길게 유지하며 버틴다."],
-      cues:["할로우 홀드의 반대 자세 → 같이 하면 몸통 앞뒤 균형","높이보다 길게 뻗는 느낌"], mistakes:["고개를 들어 목을 꺾음"], dose:"3×20–40초" },
     { id:"pushup_bottom_hold", name:"푸시업 하단 홀드", en:"Push-up Bottom Hold", cat:"push", level:2, muscles:"가슴·삼두·코어",
       steps:["푸시업 자세에서 가슴이 바닥 위 2–3cm까지 내려간다.","몸을 일직선으로 유지한 채 그 높이에서 버틴다.","끝나면 밀어 올라오거나 무릎을 내려놓는다."],
       cues:["푸시업이 아직 안 될 때 힘 기르기","팔꿈치는 몸통에서 45°"], mistakes:["엉덩이가 처짐"], dose:"3×10–30초" },
@@ -254,6 +345,15 @@ window.DATA = {
     { id:"prone_ytw", name:"엎드려 Y-T-W", en:"Prone Y-T-W Raise", cat:"pull", level:1, muscles:"하부 승모·능형근·후면 어깨·회전근개",
       steps:["엎드려 이마를 수건 위에 둔다.","엄지를 위로 하고 팔을 Y자로 뻗어 바닥에서 든다(2초 정지).","팔을 T자로 옆으로 벌려 든다.","팔꿈치를 굽혀 W자로 날개뼈를 모은다."],
       cues:["무게 없이도 충분히 힘듦","푸시업이 많은 칼리스데닉스에서 어깨 균형 필수"], mistakes:["허리를 꺾어 상체를 높이 듦","어깨를 귀 쪽으로 으쓱"], dose:"Y·T·W 각 8회 × 2세트" },
+    { id:"mcgill_curl_up", name:"맥길 컬업", en:"McGill Curl-up", cat:"core", level:1, muscles:"복직근·복사근 (허리 부담 최소)",
+      steps:["누워서 한쪽 무릎만 세우고 다른 다리는 편다.","양손을 허리 아래에 넣어 허리의 자연스러운 곡선을 유지한다.","머리·어깨를 한 덩어리로 몇 cm만 들어 10초 버틴다(목은 굽히지 않음).","내려와 쉬고 반복. 절반 하고 다리 바꾸기."],
+      cues:["윗몸일으키기 대신 쓰는 허리 친화적 복근 운동","팔꿈치를 바닥에서 띄우면 더 어렵게"], mistakes:["턱을 당겨 목만 굽힘","허리를 바닥에 눌러 평평하게 만듦"], dose:"10초 버티기 × 6–4–2 (피라미드)" },
+    { id:"rkc_plank", name:"RKC 플랭크 (롱레버)", en:"RKC / Long-lever Plank", cat:"core", level:3, muscles:"복직근·복사근·둔근",
+      steps:["팔꿈치를 어깨보다 한 뼘 앞에 두고 플랭크.","팔꿈치를 발 쪽으로 당기듯 힘을 주고, 엉덩이·허벅지를 최대로 조인다.","골반을 살짝 말아(꼬리뼈를 아래로) 10–20초 강하게 버틴다."],
+      cues:["일반 플랭크보다 복근 활성도가 훨씬 높음 → 짧고 강하게","60초 일반 플랭크보다 15초 RKC"], mistakes:["힘을 빼고 오래 버티려 함"], dose:"3–4×10–20초" },
+    { id:"side_plank_abduction", name:"사이드 플랭크 다리 들기", en:"Side Plank with Hip Abduction", cat:"core", level:3, muscles:"중둔근·복사근",
+      steps:["팔꿈치로 사이드 플랭크 자세를 잡는다.","골반을 높게 유지한 채 위쪽 다리를 곧게 든다.","1초 정지 후 내리고 반복. 반대쪽."],
+      cues:["엉덩이 옆(중둔근) 활성도가 가장 높게 측정된 동작","어려우면 무릎 꿇은 사이드 플랭크로"], mistakes:["골반이 처지거나 뒤로 빠짐"], dose:"한쪽 2–3×8–12" },
     { id:"dead_bug", name:"데드버그", en:"Dead Bug", cat:"core", level:1, muscles:"복횡근·복직근",
       steps:["누워서 팔은 천장, 무릎·고관절 90°.","허리를 바닥에 눌러 붙인다.","반대쪽 팔·다리를 동시에 바닥 가까이 뻗었다가 돌아온다.","좌우 번갈아."],
       cues:["숨을 내쉬며 뻗기","허리가 뜨면 범위를 줄임"], mistakes:["빠르게 휘두르기"] },
@@ -291,6 +391,9 @@ window.DATA = {
       cues:["팔꿈치 완전 신전","조금씩 기울기 증가"], mistakes:["손목 준비 없이 강하게 기울임"] },
 
     /* ===== CARDIO ===== */
+    { id:"norwegian_4x4", name:"노르웨이 4×4 인터벌", en:"Norwegian 4x4 Intervals", cat:"cardio", level:3, muscles:"심폐 (최대산소섭취량)",
+      steps:["가볍게 10분 워밍업.","4분 동안 '말하기 거의 불가능한' 강도(최대 심박의 90–95%)로 움직인다: 계단 오르기·제자리 하이니·스텝업·버피 섞기.","3분 동안 가볍게 움직이며 회복(최대 심박의 ~70%).","이것을 4번 반복 → 마지막 회복 후 5분 쿨다운."],
+      cues:["같은 운동량이라도 낮은 강도로 오래 하는 것보다 최대산소섭취량이 더 많이 오름","주 1–2회면 충분"], mistakes:["초반 1분에 전력질주해서 4분을 못 채움","매일 하기"], dose:"4분 × 4 (회복 3분)" },
     { id:"jumping_jack", name:"점핑잭", en:"Jumping Jack", cat:"cardio", level:1, muscles:"전신·심폐",
       steps:["발 모으고 차렷.","점프하며 발을 벌리고 팔을 머리 위로.","점프하며 돌아온다."],
       cues:["층간소음: 점프 대신 한 발씩 옆으로 스텝(저충격)"], mistakes:["발뒤꿈치로 쿵 착지"] },
@@ -315,11 +418,6 @@ window.DATA = {
     { id:"burpee", name:"버피", en:"Burpee", cat:"cardio", level:3, muscles:"전신·심폐",
       steps:["쪼그려 손을 짚는다.","발을 뒤로 뛰어 푸시업 자세(푸시업 1회 선택).","발을 손 쪽으로 다시 뛰어 들인다.","일어나며 점프, 머리 위 박수."],
       cues:["쉬운 버전: 점프·푸시업 없이 걸어서"], mistakes:["허리가 처진 상태로 착지"] },
-    { id:"jump_rope_air", name:"가상 줄넘기", en:"Air Jump Rope", cat:"cardio", level:1, muscles:"종아리·심폐",
-      steps:["줄 없이 손목을 돌리며 앞꿈치로 낮게 통통 뛴다.","2–3cm만 뜨게."],
-      cues:["리듬 일정하게"], mistakes:["높이 뛰어 쿵쿵"] },
-
-    /* ===== MOBILITY / STRETCH ===== */
     { id:"joint_circles", name:"관절 돌리기", en:"Joint Circles", cat:"mobility", level:1, muscles:"전신 관절",
       steps:["목 → 어깨 → 팔꿈치 → 손목 → 허리 → 고관절 → 무릎 → 발목 순서.","각 관절을 양방향으로 5–10회 천천히 돌린다."],
       cues:["운동 시작 전 2분"], mistakes:["빠르게 휘두르기"], dose:"5–10회씩" },
@@ -377,9 +475,6 @@ window.DATA = {
     { id:"childs_pose", name:"차일드 포즈", en:"Child's Pose", cat:"mobility", level:1, muscles:"허리·어깨·이완",
       steps:["무릎 꿇고 엉덩이를 뒤꿈치 쪽으로.","팔을 앞으로 뻗어 이마를 바닥에.","배로 천천히 호흡."],
       cues:["마무리 호흡용"], mistakes:["숨을 참음"], dose:"60초" },
-    { id:"neck_stretch", name:"목 옆 스트레칭", en:"Neck Side Stretch", cat:"mobility", level:1, muscles:"상부 승모·목",
-      steps:["바르게 앉아 한 손으로 의자 밑을 잡는다.","반대 손으로 머리를 옆으로 부드럽게 당긴다."],
-      cues:["힘으로 당기지 말고 손 무게만"], mistakes:["어깨가 따라 올라감"], dose:"한쪽 30초" },
     { id:"hamstring_floss", name:"누워서 햄스트링 플로스", en:"Supine Hamstring Floss", cat:"mobility", level:1, muscles:"햄스트링·신경 가동",
       steps:["누워서 한 다리를 들어 수건을 발바닥에 건다.","다리를 편 채 당긴 상태에서 발목을 당겼다 폈다 반복."],
       cues:["저림이 심하면 범위 축소"], mistakes:["허리가 뜸"], dose:"한쪽 10회" }
@@ -396,7 +491,8 @@ window.DATA = {
     { id:"copenhagen_plank", why:"허벅지 안쪽 · 사타구니 부상 예방, 피스톨 안정" },
     { id:"reverse_nordic", why:"무릎 힘줄 강화, 고관절 앞쪽 유연성" },
     { id:"prone_ytw", why:"밀기 운동이 많은 칼리스데닉스의 어깨 앞·뒤 균형" },
-    { id:"superman_hold", why:"허리 근지구력, 할로우 홀드와 짝" },
+    { id:"mcgill_curl_up", why:"허리 부담 적은 복근 운동 (맥길 Big 3)" },
+    { id:"nordic_negative", why:"햄스트링 부상 약 절반 감소 (메타분석) — 주 1–2회, 적은 세트" },
     { id:"bird_dog", why:"허리 통증 예방, 몸통 회전 저항" },
     { id:"dead_bug", why:"갈비뼈·골반 정렬, 모든 동작의 코어 기초" }
   ],
@@ -426,7 +522,7 @@ window.DATA = {
     { name:"하체 · 고관절 20분", desc:"스쿼트 깊이, 피스톨, 팬케이크 목표.",
       items:[{id:"knee_to_wall",dose:"한쪽 10회"},{id:"deep_squat_hold",dose:"2분"},{id:"hip_9090",dose:"한쪽 45초"},{id:"couch_stretch",dose:"한쪽 60초"},{id:"pigeon",dose:"한쪽 60초"},{id:"hamstring_floss",dose:"한쪽 10회"},{id:"pike_fold",dose:"60초×2"},{id:"pancake",dose:"60초×2"},{id:"calf_stretch",dose:"한쪽 30초"}] },
     { name:"상체 · 어깨 15분", desc:"물구나무, 딥스, 풀업 가동범위.",
-      items:[{id:"wrist_prep",dose:"3분"},{id:"towel_dislocate",dose:"15회"},{id:"wall_slide",dose:"12회"},{id:"open_book",dose:"한쪽 10회"},{id:"doorway_chest",dose:"한쪽 45초"},{id:"lat_stretch",dose:"한쪽 45초"},{id:"neck_stretch",dose:"한쪽 30초"},{id:"sphinx",dose:"60초"}] }
+      items:[{id:"wrist_prep",dose:"3분"},{id:"towel_dislocate",dose:"15회"},{id:"wall_slide",dose:"12회"},{id:"open_book",dose:"한쪽 10회"},{id:"doorway_chest",dose:"한쪽 45초"},{id:"lat_stretch",dose:"한쪽 45초"},{id:"sphinx",dose:"60초"}] }
   ],
 
   /* ---------- 주간 루틴 ----------
@@ -447,13 +543,14 @@ window.DATA = {
           { name:"코어", items:[{p:"core",goal:"strength"}] },
           { name:"보조 — 어깨 균형 · 종아리 · 허리", items:[{id:"prone_ytw",dose:"Y·T·W 각 8회 × 2"},{id:"single_leg_calf_raise",dose:"한쪽 3×12–15"},{id:"bird_dog",dose:"한쪽 2×8"}] },
           { name:"쿨다운", type:"cooldown" } ] },
-        { dow:2, title:"심폐 Zone2 + 하체 가동성", tag:"cardio", min:50, blocks:[
-          { name:"Zone2 유산소 30분 (대화 가능한 강도)", items:[{text:"아래 중 1–2개를 섞어 30분 연속", dose:"심박 최대의 60–70%"},{id:"shadow_boxing",dose:"10분"},{id:"step_up",dose:"10분"},{id:"high_knees",dose:"저충격 버전 10분"}] },
+        { dow:2, title:"심폐 — 노르웨이 4×4 + 하체 가동성", tag:"cardio", min:55, blocks:[
+          { name:"워밍업 10분", items:[{id:"shadow_boxing",dose:"5분"},{id:"step_up",dose:"5분 (점점 빠르게)"}] },
+          { name:"4×4 인터벌 (4분 강하게 / 3분 회복 × 4)", items:[{id:"norwegian_4x4",dose:"최대 심박 90–95%"},{text:"강한 구간 동작: 스텝업·하이니·버피를 1분씩 바꿔가며", dose:"회복 구간은 제자리 걷기"}] },
           { name:"가동성", type:"flow", flow:1 } ] },
         { dow:3, title:"근비대 B — 전신 볼륨", tag:"hypertrophy", min:65, blocks:[
           { name:"워밍업", type:"warmup" },
-          { name:"메인 — 근비대 (3–4×8–15, 휴식 60–90초, 템포 3-1-1)", items:[{p:"push_h",goal:"hypertrophy"},{p:"pull_v",goal:"hypertrophy"},{p:"dip",goal:"hypertrophy"},{p:"pull_h",goal:"hypertrophy"},{p:"squat",goal:"hypertrophy"},{p:"hinge",goal:"hypertrophy"}] },
-          { name:"보조 — 엉덩이 · 종아리 · 등척성 마무리", items:[{id:"hip_thrust",dose:"3×12–20"},{id:"side_lying_abduction",dose:"한쪽 2×15–20"},{id:"calf_raise",dose:"3×15–20"},{id:"wall_sit",dose:"2×최대 (60초 목표)"},{id:"superman_hold",dose:"3×30초"}] },
+          { name:"메인 — 근비대 (3–4×8–15, 휴식 60–90초, 템포 3-1-1)", items:[{p:"push_h",goal:"hypertrophy"},{p:"pull_v",goal:"hypertrophy"},{p:"dip",goal:"hypertrophy"},{p:"pull_h",goal:"hypertrophy"},{p:"squat",goal:"hypertrophy"},{p:"hinge",goal:"hypertrophy"},{id:"bodyweight_triceps_ext",dose:"3×8–15"}] },
+          { name:"보조 — 엉덩이 · 종아리 · 등척성 마무리", items:[{id:"hip_thrust",dose:"3×12–20"},{id:"side_lying_abduction",dose:"한쪽 2×15–20"},{id:"calf_raise",dose:"3×15–20 (서서, 깊게)"},{id:"wall_sit",dose:"4×2분 (혈압·하체 지구력)"},{id:"mcgill_curl_up",dose:"10초 × 6–4–2"}] },
           { name:"쿨다운", type:"cooldown" } ] },
         { dow:4, title:"가동성 & 스킬 (액티브 회복)", tag:"mobility", min:40, blocks:[
           { name:"손목 · 어깨 준비", items:[{id:"wrist_prep",dose:"3분"},{id:"scap_pushup",dose:"2×10"},{id:"prone_ytw",dose:"Y·T·W 각 8회"}] },
@@ -463,12 +560,12 @@ window.DATA = {
           { name:"워밍업", type:"warmup" },
           { name:"메인 — 근력 (4×3–6, 휴식 2–3분)", items:[{p:"push_v",goal:"strength"},{p:"pull_v",goal:"strength"},{p:"dip",goal:"strength"},{p:"squat",goal:"strength"}] },
           { name:"코어", items:[{id:"hollow_hold",dose:"4×20–30초"}] },
-          { name:"보조 — 무릎 · 사타구니 · 정강이", items:[{id:"reverse_nordic",dose:"3×6–10"},{id:"copenhagen_plank",dose:"한쪽 2×15–30초"},{id:"tibialis_raise",dose:"2×15–20"},{id:"side_plank",dose:"한쪽 2×30초"}] },
+          { name:"보조 — 부상 예방 (근거 S급)", items:[{id:"nordic_negative",dose:"2×4–6 (천천히)"},{id:"copenhagen_plank",dose:"한쪽 2×15–30초"},{id:"side_plank_abduction",dose:"한쪽 2×8–12"},{id:"reverse_nordic",dose:"2×6–10"},{id:"tibialis_raise",dose:"2×15–20"}] },
           { name:"쿨다운", type:"cooldown" } ] },
-        { dow:6, title:"근지구력 서킷 + HIIT", tag:"endurance", min:40, blocks:[
+        { dow:6, title:"근지구력 서킷 + Zone2", tag:"endurance", min:50, blocks:[
           { name:"워밍업", type:"warmup" },
-          { name:"서킷 4라운드 (각 40초 운동/20초 전환, 라운드 사이 90초)", items:[{p:"push_h",goal:"endurance",shift:-1},{p:"squat",goal:"endurance",shift:-1},{p:"pull_h",goal:"endurance",shift:-1},{id:"mountain_climber",dose:"40초"},{id:"wall_sit",dose:"40초"},{id:"glute_bridge",dose:"40초"},{id:"plank",dose:"40초"}] },
-          { name:"HIIT 피니셔 — 20초 운동 / 40초 휴식 × 8", items:[{id:"burpee",dose:"홀수 라운드"},{id:"squat_jump",dose:"짝수 라운드 (소음 시 스케이터 스텝)"}] },
+          { name:"서킷 4라운드 (각 40초 운동/20초 전환, 라운드 사이 90초)", items:[{p:"push_h",goal:"endurance",shift:-1},{p:"squat",goal:"endurance",shift:-1},{p:"pull_h",goal:"endurance",shift:-1},{id:"mountain_climber",dose:"40초"},{id:"wall_sit",dose:"40초"},{id:"lateral_step_up",dose:"40초 (좌우 20초)"},{id:"burpee",dose:"40초"},{id:"plank",dose:"40초"}] },
+          { name:"Zone2 20분 (대화 가능한 강도)", items:[{id:"shadow_boxing",dose:"10분"},{id:"step_up",dose:"10분"}] },
           { name:"쿨다운", type:"cooldown" } ] },
         { dow:0, title:"휴식", tag:"rest", min:15, blocks:[
           { name:"완전 휴식 또는 산책 30분", items:[{text:"가벼운 산책", dose:"20–40분"}] },
@@ -489,17 +586,18 @@ window.DATA = {
         { dow:3, title:"전신 B — 근비대", tag:"hypertrophy", min:65, blocks:[
           { name:"워밍업", type:"warmup" },
           { name:"메인 — 근비대 (3×8–15)", items:[{p:"push_v",goal:"hypertrophy"},{p:"pull_v",goal:"hypertrophy"},{p:"dip",goal:"hypertrophy"},{p:"hinge",goal:"hypertrophy"},{p:"squat",goal:"hypertrophy"}] },
-          { name:"보조", items:[{id:"hip_thrust",dose:"3×12–20"},{id:"side_lying_abduction",dose:"한쪽 2×15"},{id:"reverse_nordic",dose:"2×8"},{id:"tibialis_raise",dose:"2×15"}] },
+          { name:"보조", items:[{id:"bodyweight_triceps_ext",dose:"3×8–15"},{id:"hip_thrust",dose:"3×12–20"},{id:"nordic_negative",dose:"2×4–6"},{id:"copenhagen_plank",dose:"한쪽 2×20초"}] },
           { name:"쿨다운", type:"cooldown" } ] },
         { dow:4, title:"가동성 10분", tag:"mobility", min:10, blocks:[{ name:"가동성", type:"flow", flow:0 }] },
         { dow:5, title:"전신 C — 지구력 서킷 + HIIT", tag:"endurance", min:45, blocks:[
           { name:"워밍업", type:"warmup" },
           { name:"스킬", items:[{ladder:"handstand",dose:"5분"}] },
-          { name:"서킷 4라운드 (40초/20초)", items:[{p:"push_h",goal:"endurance",shift:-1},{p:"squat",goal:"endurance",shift:-1},{p:"pull_h",goal:"endurance",shift:-1},{id:"mountain_climber",dose:"40초"},{id:"wall_sit",dose:"40초"},{id:"hollow_hold",dose:"30초"},{id:"superman_hold",dose:"30초"}] },
+          { name:"서킷 4라운드 (40초/20초)", items:[{p:"push_h",goal:"endurance",shift:-1},{p:"squat",goal:"endurance",shift:-1},{p:"pull_h",goal:"endurance",shift:-1},{id:"mountain_climber",dose:"40초"},{id:"wall_sit",dose:"40초"},{id:"lateral_step_up",dose:"40초"},{id:"hollow_hold",dose:"30초"}] },
           { name:"HIIT 20초/40초 × 6", items:[{id:"burpee",dose:"6라운드"}] },
           { name:"쿨다운", type:"cooldown" } ] },
-        { dow:6, title:"Zone2 + 가동성", tag:"cardio", min:40, blocks:[
-          { name:"Zone2 25분", items:[{id:"step_up",dose:"12분"},{id:"shadow_boxing",dose:"13분"}] },
+        { dow:6, title:"노르웨이 4×4 + 가동성", tag:"cardio", min:50, blocks:[
+          { name:"워밍업 10분", items:[{id:"shadow_boxing",dose:"5분"},{id:"step_up",dose:"5분"}] },
+          { name:"4×4 인터벌", items:[{id:"norwegian_4x4",dose:"4분 × 4 (회복 3분)"}] },
           { name:"가동성", type:"flow", flow:1 } ] },
         { dow:0, title:"휴식", tag:"rest", min:10, blocks:[{ name:"가동성", type:"flow", flow:0 }] }
       ]

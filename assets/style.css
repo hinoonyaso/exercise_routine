@@ -156,3 +156,14 @@ th{color:var(--muted);font-size:13px}
 .photos{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .photos img{width:100%;border-radius:10px;display:block;aspect-ratio:3/2;object-fit:cover;background:var(--soft)}
 .step{min-width:170px}
+
+/* 근거 등급 */
+.chip.ev{color:#fff}
+.chip.ev-S{background:#d4a017}
+.chip.ev-A{background:#2e86de}
+.chip.ev-B{background:#9aa0a6}
+.ev-note{border-left:4px solid #9aa0a6}
+.ev-note.ev-S{border-left-color:#d4a017}
+.ev-note.ev-A{border-left-color:#2e86de}
+.ev-S-t{color:#d4a017}.ev-A-t{color:#2e86de}.ev-B-t{color:#9aa0a6}
+details summary{cursor:pointer}

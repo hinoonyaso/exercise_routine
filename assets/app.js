@@ -17,6 +17,8 @@
   const CT = D.contractions, CTOF = {};
   Object.entries(CT).forEach(([k, c]) => c.ids.forEach(id => { CTOF[id] = k; }));
   const ctOf = id => CTOF[id] || "ton";
+  const evOf = id => D.evidence[id] || D.evidenceDefault[EX[id].cat];
+  const evChip = id => { const t = D.tiers[evOf(id)[0]]; return `<span class="chip ev ev-${t.name}" title="근거 등급 ${t.name}: ${t.desc}">근거 ${t.name}</span>`; };
   const ctChip = (id, long) => { const c = CT[ctOf(id)]; return `<span class="chip" title="${c.en}"><span class="dot" style="--c:${c.color}"></span>${c.name}${long ? " · " + c.short : ""}</span>`; };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -91,6 +93,7 @@
     const h = (location.hash || "#today").slice(1).split("/");
     const r = routes[h[0]] ? h[0] : "today";
     if (r !== "timer") stopTimer();
+    const dg = document.getElementById("exDialog"); if (dg && dg.open && h[0] !== "ex") dg.close();
     document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("on", a.dataset.r === r));
     const on = $("#tabs a.on"); if (on && on.scrollIntoView) on.scrollIntoView({ inline: "nearest", block: "nearest" });
     routes[r](h[1]);
@@ -187,13 +190,14 @@
   }
 
   /* ---------- 운동 사전 ---------- */
-  let libCat = "all", libQ = "", libLv = 0, libCt = "all";
+  let libCat = "all", libQ = "", libLv = 0, libCt = "all", libEv = "all";
   function renderLibrary() {
     app.innerHTML = `
       <h1>운동 사전</h1>
       <p class="lead">집에서 장비 없이(의자·식탁·수건·문 정도) 할 수 있는 ${D.exercises.length}가지 동작. 눌러서 자세히 보기.</p>
       <div class="row" style="margin-bottom:10px">
         <input type="search" id="q" placeholder="동작 이름 검색 (예: 푸시업, hollow)" value="${esc(libQ)}" style="flex:1;min-width:200px">
+        <select id="evSel"><option value="all">모든 근거 등급</option>${["S", "A", "B"].map(t => `<option value="${t}" ${libEv === t ? "selected" : ""}>근거 ${t}${t === "S" ? " (논문 직접 확인)" : ""}</option>`).join("")}</select>
         <select id="lvSel"><option value="0">모든 난이도</option>${[1, 2, 3, 4, 5].map(i => `<option value="${i}" ${libLv === i ? "selected" : ""}>난이도 ${i}</option>`).join("")}</select>
       </div>
       <div class="seg" id="ctSeg" style="margin-bottom:8px">
@@ -207,12 +211,12 @@
       <div class="grid g3" id="exGrid"></div>`;
     const draw = () => {
       const q = libQ.trim().toLowerCase();
-      const list = D.exercises.filter(e => (libCat === "all" || e.cat === libCat) && (!libLv || e.level === libLv) && (libCt === "all" || ctOf(e.id) === libCt) &&
+      const list = D.exercises.filter(e => (libCat === "all" || e.cat === libCat) && (!libLv || e.level === libLv) && (libCt === "all" || ctOf(e.id) === libCt) && (libEv === "all" || evOf(e.id)[0] === libEv) &&
         (!q || (e.name + e.en + e.muscles).toLowerCase().includes(q)));
       $("#exGrid").innerHTML = list.length ? list.map(e => `
         <div class="card ex" data-ex="${e.id}" tabindex="0" role="button">
           ${fig(e.id)}
-          <div class="row">${catChip(e.cat)}${ctChip(e.id)}${PH[e.id] ? `<span class="chip" title="실제 사진 있음">📷</span>` : ""}<span class="sp"></span>${lvBar(e.level)}</div>
+          <div class="row">${evChip(e.id)}${catChip(e.cat)}${ctChip(e.id)}${PH[e.id] ? `<span class="chip" title="실제 사진 있음">📷</span>` : ""}<span class="sp"></span>${lvBar(e.level)}</div>
           <h3 style="margin:4px 0 0">${esc(e.name)}</h3>
           <div class="sub">${esc(e.en)} · ${esc(e.muscles)}</div>
         </div>`).join("") : `<p class="muted">찾는 동작이 없어요.</p>`;
@@ -221,6 +225,7 @@
     draw();
     $("#q").oninput = e => { libQ = e.target.value; draw(); };
     $("#lvSel").onchange = e => { libLv = +e.target.value; draw(); };
+    $("#evSel").onchange = e => { libEv = e.target.value; draw(); };
     app.querySelectorAll("#catSeg button").forEach(b => b.onclick = () => { libCat = b.dataset.c; renderLibrary(); });
     app.querySelectorAll("#ctSeg button").forEach(b => b.onclick = () => { libCt = b.dataset.t; renderLibrary(); });
   }
@@ -291,6 +296,25 @@
         <div class="card goal" style="--c:${g.color}"><h3>${esc(g.name)}</h3>
         <dl><dt>세트</dt><dd>${esc(g.sets)}</dd><dt>반복</dt><dd>${esc(g.reps)}</dd><dt>휴식</dt><dd>${esc(g.rest)}</dd><dt>강도</dt><dd>${esc(g.effort)}</dd></dl>
         <p class="small muted" style="margin:10px 0 0">${esc(g.note)}</p></div>`).join("")}</div>
+
+      <h2>논문으로 정리한 핵심 원칙</h2>
+      <p class="small muted" style="margin-top:-6px">각 동작에는 근거 등급이 붙어 있어요. <b class="ev-S-t">S</b> ${esc(D.tiers.S.desc)} · <b class="ev-A-t">A</b> ${esc(D.tiers.A.desc)} · <b class="ev-B-t">B</b> ${esc(D.tiers.B.desc)}. 운동 사전에서 등급별로 걸러볼 수 있습니다.</p>
+      <div class="grid g2">
+        ${[["근비대는 '무게'보다 '실패 근처'", "schoenfeld2017", "맨몸운동도 근육 키우기에 충분합니다. 단, 최대 근력은 무거울수록 유리하니 근력 날에는 3–6회만 가능한 어려운 단계를 씁니다."],
+           ["푸시업 = 벤치프레스", "calatayud2015", "자극을 맞추면 근력 증가가 비슷합니다. 단계(진행 사다리)를 올려 부하를 맞추세요."],
+           ["늘어난 구간이 중요", "wolf2023", "가동범위 끝까지, 특히 근육이 늘어난 지점에서 멈추기(디피싯 푸시업, 머리 위 삼두, 깊은 카프 레이즈)."],
+           ["부상 예방 2대장", "vandyk2019", "노르딕 햄스트링(부상 ~절반 감소)과 코펜하겐 플랭크(사타구니 문제 41% 감소)를 금요일 보조 블록에 넣었습니다."],
+           ["심폐는 4×4가 효율적", "helgerud2007", "주 1회 노르웨이 4×4로 최대산소섭취량을, 나머지는 대화 가능한 Zone2로 기본기를 쌓습니다."],
+           ["월싯은 혈압에 최고", "edwards2023", "월싯 같은 등척성 운동이 운동 유형 중 혈압을 가장 많이 낮췄습니다 (보통 2분 × 4세트, 주 3회)."],
+           ["스트레칭은 따로 해야 함", "alizadeh2023", "맨몸 근력운동만으로는 가동범위가 유의하게 늘지 않았습니다. 그래서 가동성 시간을 따로 둡니다."],
+           ["운동 전 정적 스트레칭은 짧게", "behm2016", "근육당 60초 미만이면 괜찮지만, 길게 하면 근력이 떨어집니다. 운동 전엔 동적, 운동 후 정적."],
+           ["허리 운동은 맥길 Big 3", "mcgill2009", "윗몸일으키기·슈퍼맨 대신 컬업·사이드 플랭크·버드독. 허리 압박은 적고 안정성은 높습니다."]
+          ].map(([h, rk, body]) => { const r = D.refs[rk]; return `<div class="card"><h3>${esc(h)}</h3><p class="small" style="margin:4px 0 8px">${esc(body)}</p><p class="small muted" style="margin:0">📄 ${esc(r.t)}<br><a href="${r.url}" target="_blank" rel="noopener">${esc(r.c)}</a></p></div>`; }).join("")}
+      </div>
+      <details class="card" style="margin-top:12px"><summary><b>참고 문헌 전체 (${Object.keys(D.refs).length}편)</b></summary>
+        <ol class="small" style="margin:10px 0 0;padding-left:20px">${Object.values(D.refs).map(r => `<li style="margin:6px 0">${esc(r.t)} — <a href="${r.url}" target="_blank" rel="noopener">${esc(r.c)}</a></li>`).join("")}</ol>
+        <p class="small muted">빠진 동작: 슈퍼맨 홀드(허리 압박이 커서 버드독으로 대체), 가상 줄넘기, 목 스트레칭(목표와 관련 낮음).</p>
+      </details>
 
       <h2>수축 방식 — 등척성 · 등장성 · 신장성</h2>
       <p class="small muted" style="margin-top:-6px">근육이 힘을 내는 방식. 같은 동작도 방식을 바꾸면 키워지는 능력이 달라집니다. 운동 사전에서 방식별로 걸러볼 수 있어요.</p>
@@ -446,7 +470,7 @@
     }
     $("#exBody").innerHTML = `
       <button class="btn sm close" id="xClose" aria-label="닫기">닫기 ✕</button>
-      <div class="row">${catChip(e.cat)}${ctChip(id, true)}${lvBar(e.level)}</div>
+      <div class="row">${evChip(id)}${catChip(e.cat)}${ctChip(id, true)}${lvBar(e.level)}</div>
       <h2 style="margin:8px 0 0">${esc(e.name)}</h2>
       <div class="muted small">${esc(e.en)} · ${esc(e.muscles)}${e.dose ? " · 권장 " + esc(e.dose) : ""}</div>
       ${fig(id, "lg")}
@@ -454,6 +478,7 @@
         <div class="photos"><img loading="lazy" src="assets/img/${PH[id]}-0.jpg" alt="${esc(e.name)} 시작 자세"><img loading="lazy" src="assets/img/${PH[id]}-1.jpg" alt="${esc(e.name)} 끝 자세"></div>
         <div class="sub">사진은 비슷한 동작의 참고용이에요 (헬스장 기구가 보일 수 있음).</div>` : ""}
       <div class="note small" style="margin-top:10px"><b>${CT[ctOf(id)].name} (${CT[ctOf(id)].en})</b> — ${esc(CT[ctOf(id)].desc)} <a href="#guide" onclick="document.getElementById('exDialog').close()">수축 방식 설명 →</a></div>
+      ${(() => { const [t, note, rk] = evOf(id), r = D.refs[rk]; return `<div class="note small ev-note ev-${t}" style="margin-top:8px"><b>근거 ${t}</b> — ${esc(note)}${r ? `<br><span class="muted">📄 ${esc(r.t)} · <a href="${r.url}" target="_blank" rel="noopener">${esc(r.c)}</a></span>` : ""}</div>`; })()}
       <div class="sec-t">방법</div><ol>${e.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
       ${e.cues && e.cues.length ? `<div class="sec-t">포인트</div><ul>${e.cues.map(s => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}
       ${e.mistakes && e.mistakes.length ? `<div class="sec-t">흔한 실수 · 주의</div><ul>${e.mistakes.map(s => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}
