@@ -1,7 +1,7 @@
 /* 오프라인 지원 + 알림 클릭 처리 */
-const CACHE = "cal-v1";
+const CACHE = "cal-v2";
 const CORE = ["./", "index.html", "manifest.webmanifest", "assets/style.css", "assets/data.js", "assets/photos.js",
-  "assets/anim.js", "assets/app.js", "assets/icons/icon-192.png", "assets/icons/icon-512.png"];
+  "assets/anim.js", "assets/app.js", "assets/icons/icon-192.png", "assets/icons/icon-512.png", "assets/icons/icon.svg"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
