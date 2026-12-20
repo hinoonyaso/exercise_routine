@@ -1,0 +1,21 @@
+{
+  "name": "홈 칼리스데닉스 — 맨몸운동 루틴",
+  "short_name": "칼리스데닉스",
+  "description": "집에서 맨몸으로 하는 칼리스데닉스 루틴, 동작 사전, 타이머",
+  "lang": "ko",
+  "start_url": "./#today",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f4ef",
+  "theme_color": "#15171c",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "오늘 루틴", "url": "./#today" },
+    { "name": "타이머", "url": "./#timer" }
+  ]
+}

@@ -87,7 +87,7 @@
   const dayOf = dow => plan().days.find(d => d.dow === dow);
 
   /* ---------- router ---------- */
-  const routes = { today: renderToday, week: renderWeek, library: renderLibrary, ladders: renderLadders, mobility: renderMobility, guide: renderGuide, timer: renderTimer };
+  const routes = { today: renderToday, week: renderWeek, library: renderLibrary, ladders: renderLadders, mobility: renderMobility, guide: renderGuide, timer: renderTimer, sync: renderSync };
   let viewDow = new Date().getDay();
   function route() {
     const h = (location.hash || "#today").slice(1).split("/");
@@ -424,26 +424,42 @@
       store.set("timer", cfg); runInterval();
     };
   }
+  /* 백그라운드일 때만 알림 (화면 보고 있으면 소리·진동으로 충분) */
+  async function notify(title, body, url) {
+    try {
+      if (!document.hidden || !("Notification" in window) || Notification.permission !== "granted") return;
+      const opt = { body, icon: "assets/icons/icon-192.png", badge: "assets/icons/icon-192.png", tag: "cal-timer", renotify: true, vibrate: [200, 100, 200], data: { url: url || "./#timer" } };
+      const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+      if (reg) reg.showNotification(title, opt); else new Notification(title, opt);
+    } catch (e) { }
+  }
   async function keepAwake() { try { if ("wakeLock" in navigator) wake = await navigator.wakeLock.request("screen"); } catch (e) { } }
   function tick(phases) {
     stopTimer(); keepAwake();
-    let i = 0, left = phases[0].s;
-    const show = () => {
-      const p = phases[i]; const tc = $("#tc"); if (!tc) return stopTimer();
+    phases = phases.filter(p => p.s > 0);
+    let i = 0, end = Date.now() + phases[0].s * 1000, lastSec = -1;
+    const show = left => {
+      const p = phases[i]; const tc = $("#tc"); if (!tc) return;
       tc.className = "card timer-card " + p.cls; $("#ph").textContent = p.label; $("#clk").textContent = fmt(left); $("#rd").textContent = p.round || "";
     };
-    show(); beep(660);
+    show(phases[0].s); beep(660);
     T = { iv: setInterval(() => {
-      left--;
-      if (left > 0 && left <= 3) beep(520, 0.08);
-      if (left <= 0) {
-        i++;
-        while (i < phases.length && phases[i].s <= 0) i++;
-        if (i >= phases.length) { beep(990, 0.5); stopTimer(); $("#ph").textContent = "끝! 수고했어요"; $("#clk").textContent = "0:00"; $("#tc").className = "card timer-card"; return; }
-        left = phases[i].s; beep(880, 0.25);
+      const now = Date.now();
+      let changed = false;
+      while (now >= end) {
+        i++; changed = true;
+        if (i >= phases.length) {
+          beep(990, 0.5); stopTimer(); notify("끝! 수고했어요 💪", "타이머가 끝났습니다.");
+          if ($("#ph")) { $("#ph").textContent = "끝! 수고했어요"; $("#clk").textContent = "0:00"; $("#tc").className = "card timer-card"; }
+          return;
+        }
+        end += phases[i].s * 1000;
       }
-      show();
-    }, 1000) };
+      const left = Math.ceil((end - now) / 1000);
+      if (changed) { beep(880, 0.25); const p = phases[i]; notify(p.label === "운동" ? "운동 시작! 🔥" : p.label + " 시작", (p.round ? p.round + " · " : "") + fmt(phases[i].s)); }
+      else if (left !== lastSec && left > 0 && left <= 3) beep(520, 0.08);
+      lastSec = left; show(left);
+    }, 250) };
   }
   function runRest(s) { tick([{ s, label: "휴식", cls: "rest" }]); }
   function runInterval() {
@@ -453,6 +469,152 @@
       if (r < cfg.rounds) ph.push({ s: cfg.rest, label: "휴식", cls: "rest", round: r + " / " + cfg.rounds });
     }
     tick(ph);
+  }
+
+  /* ---------- 폰 연동 ---------- */
+  let installEvt = null;
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (location.hash === "#sync") renderSync(); });
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const standalone = () => (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  const SYNC_DEF = { time: "19:00", times: {}, alarm: 10, rest: false };
+  const syncCfg = () => Object.assign({}, SYNC_DEF, store.get("sync", {}));
+  const ICS_DAY = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
+  const pad = n => String(n).padStart(2, "0");
+  const siteUrl = () => location.href.split("#")[0];
+
+  function dayText(day) {
+    const lines = [];
+    day.blocks.forEach(b => {
+      if (b.type === "warmup") { lines.push("■ 워밍업 8–10분"); return; }
+      if (b.type === "cooldown") { lines.push("■ 쿨다운 5분"); return; }
+      if (b.type === "flow") { lines.push("■ 가동성: " + D.mobilityFlows[b.flow].name); return; }
+      lines.push("■ " + b.name);
+      b.items.forEach(it => { const r = resolve(it); lines.push("  · " + (r.id ? EX[r.id].name : r.text) + (r.dose ? " — " + r.dose : "")); });
+    });
+    return lines.join("\n");
+  }
+  function nextDate(dow, hhmm) {
+    const [h, m] = hhmm.split(":").map(Number), d = new Date();
+    d.setHours(h, m, 0, 0);
+    let add = (dow - d.getDay() + 7) % 7; if (add === 0 && d < new Date()) add = 7;
+    d.setDate(d.getDate() + add); return d;
+  }
+  const icsLocal = d => d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "T" + pad(d.getHours()) + pad(d.getMinutes()) + "00";
+  const icsEsc = t => String(t).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+  function fold(line) {                         // RFC 5545: 75바이트마다 줄 접기 (UTF-8 글자 경계 유지)
+    const enc = new TextEncoder(), out = []; let cur = "", n = 0;
+    for (const ch of line) {
+      const b = enc.encode(ch).length;
+      if (n + b > (out.length ? 74 : 75)) { out.push(cur); cur = ""; n = 0; }
+      cur += ch; n += b;
+    }
+    out.push(cur); return out.join("\r\n ");
+  }
+  function buildICS(c) {
+    const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone) || "Asia/Seoul";
+    const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+    const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//hinoonyaso//home-calisthenics//KO", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:홈 칼리스데닉스"];
+    if (tz === "Asia/Seoul") L.push("BEGIN:VTIMEZONE", "TZID:Asia/Seoul", "BEGIN:STANDARD", "DTSTART:19700101T000000", "TZOFFSETFROM:+0900", "TZOFFSETTO:+0900", "TZNAME:KST", "END:STANDARD", "END:VTIMEZONE");
+    plan().days.forEach(day => {
+      if (day.tag === "rest" && !c.rest) return;
+      const t = c.times[day.dow] || c.time, st = nextDate(day.dow, t);
+      L.push("BEGIN:VEVENT", "UID:" + S.plan + "-" + day.dow + "@home-calisthenics", "DTSTAMP:" + stamp,
+        "DTSTART;TZID=" + tz + ":" + icsLocal(st), "DURATION:PT" + day.min + "M", "RRULE:FREQ=WEEKLY;BYDAY=" + ICS_DAY[day.dow],
+        "SUMMARY:" + icsEsc("💪 " + day.title), "DESCRIPTION:" + icsEsc(dayText(day) + "\n\n오늘 루틴 열기: " + siteUrl() + "#today"),
+        "URL:" + siteUrl() + "#today", "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc(day.title),
+        "TRIGGER:-PT" + c.alarm + "M", "END:VALARM", "END:VEVENT");
+    });
+    L.push("END:VCALENDAR");
+    return L.map(fold).join("\r\n") + "\r\n";
+  }
+  function gcalLink(day, c) {
+    const t = c.times[day.dow] || c.time, st = nextDate(day.dow, t), en = new Date(st.getTime() + day.min * 60000);
+    const q = new URLSearchParams({ action: "TEMPLATE", text: "💪 " + day.title, dates: icsLocal(st) + "/" + icsLocal(en),
+      details: dayText(day) + "\n\n" + siteUrl() + "#today", recur: "RRULE:FREQ=WEEKLY;BYDAY=" + ICS_DAY[day.dow],
+      ctz: Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Seoul" });
+    return "https://calendar.google.com/calendar/render?" + q.toString();
+  }
+  function renderSync() {
+    const c = syncCfg();
+    const perm = "Notification" in window ? Notification.permission : "unsupported";
+    const days = ORDER.map(dayOf).filter(d => d.tag !== "rest" || c.rest);
+    app.innerHTML = `
+      <h1>폰 연동</h1>
+      <p class="lead">운동 시간 알림은 <b>폰 캘린더</b>로, 앱처럼 쓰기는 <b>홈 화면 설치</b>로, 세트 사이 알림은 <b>타이머 알림</b>으로 연동합니다. 서버 없이 동작해요.</p>
+
+      <h2>1. 운동 시간 알림 (캘린더)</h2>
+      <div class="card">
+        <p class="small muted" style="margin-top:0">지금 고른 루틴(<b>${esc(plan().name)}</b>)과 내 단계로 요일별 반복 일정을 만듭니다. 일정에 그날 할 동작 목록이 들어가고, 설정한 시간 전에 폰이 알려줍니다.</p>
+        <div class="row" style="align-items:flex-end;gap:14px">
+          <label class="field">기본 시작 시간<input type="time" id="sTime" value="${c.time}" style="width:130px"></label>
+          <label class="field">알림
+            <select id="sAlarm">${[0, 5, 10, 15, 30, 60].map(m => `<option value="${m}" ${+c.alarm === m ? "selected" : ""}>${m ? m + "분 전" : "시작할 때"}</option>`).join("")}</select></label>
+          <label class="row small" style="gap:6px"><input type="checkbox" id="sRest" ${c.rest ? "checked" : ""}> 휴식일(가벼운 가동성)도 포함</label>
+        </div>
+        <details style="margin-top:12px"><summary class="small"><b>요일마다 시간 다르게</b></summary>
+          <div class="row" style="margin-top:10px;gap:10px">${ORDER.map(d => `<label class="field">${DOW[d]}<input type="time" data-dt="${d}" value="${c.times[d] || ""}" placeholder="${c.time}" style="width:118px"></label>`).join("")}</div>
+          <p class="sub">비워두면 기본 시간을 씁니다.</p>
+        </details>
+        <div class="row" style="margin-top:16px">
+          <button class="btn pri" id="icsBtn">📅 캘린더 파일 받기 (.ics)</button>
+          <span class="small muted">아이폰 캘린더 · 삼성 캘린더 · 구글 캘린더(PC 가져오기)</span>
+        </div>
+        <div class="note small" style="margin-top:12px">
+          <b>아이폰:</b> 버튼 → “캘린더에 추가” → 모두 추가.<br>
+          <b>갤럭시:</b> 받은 파일을 열고 삼성 캘린더 선택. 구글 캘린더를 쓰면 아래 요일별 버튼으로 하나씩 추가하세요.<br>
+          루틴이나 단계를 바꾸면 기존 일정을 지우고 다시 받으면 됩니다.
+        </div>
+        <div class="sec-t">구글 캘린더에 요일별로 추가</div>
+        <div class="row">${days.map(d => `<a class="btn sm" target="_blank" rel="noopener" href="${gcalLink(d, c)}">${DOW[d.dow]} · ${esc(d.title.split(" — ")[0])}</a>`).join("")}</div>
+      </div>
+
+      <h2>2. 홈 화면에 앱처럼 설치</h2>
+      <div class="card">
+        ${standalone() ? `<p style="margin:0">✅ 이미 앱으로 실행 중이에요.</p>` : installEvt ? `<button class="btn pri" id="instBtn">📲 홈 화면에 설치</button>` : `
+        <p class="small" style="margin-top:0">설치하면 아이콘으로 바로 열리고, 인터넷이 없어도 루틴·동작·타이머를 볼 수 있어요.</p>
+        <ol class="small" style="margin:0;padding-left:20px">
+          <li style="margin:4px 0"><b>아이폰 (Safari):</b> 공유 버튼 <b>(네모에서 위쪽 화살표)</b> → <b>홈 화면에 추가</b></li>
+          <li style="margin:4px 0"><b>안드로이드 (Chrome·삼성 인터넷):</b> 메뉴 <b>⋮</b> → <b>앱 설치</b> 또는 <b>홈 화면에 추가</b></li>
+        </ol>`}
+      </div>
+
+      <h2>3. 타이머 알림</h2>
+      <div class="card">
+        <p class="small" style="margin-top:0">휴식이 끝나거나 인터벌 구간이 바뀔 때, 다른 앱을 보고 있어도 알림으로 알려줍니다.</p>
+        <div class="row">
+          ${perm === "granted" ? `<span class="chip">✅ 알림 허용됨</span><button class="btn sm" id="testN">테스트 알림 (3초 뒤)</button>`
+          : perm === "denied" ? `<span class="chip">🚫 알림이 차단됨 — 브라우저 사이트 설정에서 허용해 주세요</span>`
+          : perm === "unsupported" ? `<span class="small muted">이 브라우저는 알림을 지원하지 않아요.${isIOS ? " 아이폰은 먼저 2번처럼 홈 화면에 설치한 뒤, 설치한 앱에서 이 버튼을 누르세요 (iOS 16.4 이상)." : ""}</span>`
+          : `<button class="btn pri" id="askN">🔔 알림 허용하기</button>`}
+        </div>
+        <p class="sub" style="margin-top:10px">폰은 배터리 절약을 위해 오래 백그라운드에 있는 웹앱을 멈추게 할 수 있어요. 특히 아이폰은 화면을 끄면 타이머 알림이 늦거나 안 올 수 있으니, 운동 중에는 화면을 켜두는 걸 권장합니다(타이머 화면은 자동으로 화면 꺼짐을 막아요).</p>
+      </div>`;
+    const save2 = () => {
+      const n = syncCfg(); n.time = $("#sTime").value || "19:00"; n.alarm = +$("#sAlarm").value; n.rest = $("#sRest").checked;
+      n.times = {}; app.querySelectorAll("[data-dt]").forEach(i => { if (i.value) n.times[i.dataset.dt] = i.value; });
+      store.set("sync", n);
+    };
+    app.querySelectorAll("#sTime,#sAlarm,#sRest,[data-dt]").forEach(el => el.onchange = () => { save2(); const y = scrollY; renderSync(); scrollTo(0, y); });
+    $("#icsBtn").onclick = () => {
+      const ics = buildICS(syncCfg());
+      if (isIOS) { location.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics); return; }  // 아이폰: 캘린더 가져오기 화면으로 바로
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "home-calisthenics.ics";
+      document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    };
+    const ib = $("#instBtn"); if (ib) ib.onclick = async () => { installEvt.prompt(); await installEvt.userChoice; installEvt = null; renderSync(); };
+    const an = $("#askN"); if (an) an.onclick = async () => { try { await Notification.requestPermission(); } catch (e) { } renderSync(); };
+    const tn = $("#testN"); if (tn) tn.onclick = () => {
+      tn.textContent = "3초 뒤 알림…";
+      setTimeout(async () => {
+        try {
+          const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+          const opt = { body: "알림이 잘 와요. 운동하러 가볼까요?", icon: "assets/icons/icon-192.png", vibrate: [200, 100, 200], data: { url: "./#today" } };
+          if (reg) reg.showNotification("홈 칼리스데닉스 💪", opt); else new Notification("홈 칼리스데닉스 💪", opt);
+        } catch (e) { }
+        tn.textContent = "테스트 알림 (3초 뒤)";
+      }, 3000);
+    };
   }
 
   /* ---------- 운동 상세 ---------- */
@@ -501,5 +663,8 @@
     if (e.key === "Enter" && e.target.matches && e.target.matches(".ex[data-ex]")) openEx(e.target.dataset.ex);
   });
 
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => { }));
+  }
   route();
 })();
